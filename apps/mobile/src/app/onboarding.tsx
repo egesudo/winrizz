@@ -1,4 +1,5 @@
 import Feather from "@expo/vector-icons/Feather";
+import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Button, Notice, Screen } from "@/components/ui";
@@ -35,7 +36,10 @@ export default function Onboarding() {
   return (
     <Screen footer={<Button label={t.onboarding.start} onPress={start} disabled={!age || !consent} icon="arrow-right" />}>
       <View style={styles.hero}>
-        <Text style={styles.logo} accessibilityRole="header">WinRizz</Text>
+        <View style={styles.brand}>
+          <Image source={require("../../assets/images/logo.png")} style={styles.mark} accessibilityIgnoresInvertColors />
+          <Text style={styles.logo} accessibilityRole="header">WinRizz</Text>
+        </View>
         <Text style={styles.tagline}>{t.tagline}</Text>
       </View>
       <Text style={type.title}>{t.onboarding.title}</Text>
@@ -48,6 +52,8 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   hero: { paddingVertical: space.xxl, gap: space.sm, alignItems: "flex-start" },
+  brand: { flexDirection: "row", alignItems: "center", gap: space.md },
+  mark: { width: 64, height: 64 },
   logo: { fontFamily: fonts.headingBold, fontSize: 48, color: colors.primary, letterSpacing: -1 },
   tagline: { fontFamily: fonts.heading, fontSize: 20, color: colors.accent },
   check: { flexDirection: "row", gap: space.md, alignItems: "flex-start", backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.lg, minHeight: 56 },

@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { REPLY_STYLES, type Analysis } from "@winrizz/shared";
@@ -13,6 +14,7 @@ function Header() {
   return (
     <View style={styles.header}>
       <IconButton icon="arrow-left" label={t.result.again} onPress={() => router.back()} />
+      <Image source={require("../../assets/images/logo.png")} style={styles.mark} accessibilityIgnoresInvertColors />
       <Text style={styles.logo}>WinRizz</Text>
     </View>
   );
@@ -95,6 +97,7 @@ export default function ResultScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: space.md, marginBottom: space.sm },
+  mark: { width: 32, height: 32 },
   logo: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.primary },
   chips: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
   signal: { flexDirection: "row", gap: space.sm, alignItems: "flex-start" },
