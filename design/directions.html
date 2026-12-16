@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e5e7eb;font-family:Inter,sans-serif;padding:28px;display:flex;gap:28px;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cap{font:700 20px Inter;color:#111}.sub{font:400 13px Inter;color:#444;max-width:360px;text-align:center}
+.phone{width:375px;height:780px;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--body);border:10px solid #111;position:relative}
+.top{padding:18px 20px 8px;display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 24px var(--head);color:var(--primary);letter-spacing:-.5px}
+.badge{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--muted);color:var(--mutedfg);font-weight:600}
+.section{padding:6px 20px}
+.vibe{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.chips{display:flex;gap:6px;margin-bottom:8px}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--primary);color:var(--onprimary)}
+.chip.alt{background:var(--secondary);color:var(--onsecondary)}
+.vibe p{font-size:14px;line-height:1.4}
+h3{font:600 13px var(--body);text-transform:uppercase;letter-spacing:.6px;color:var(--mutedfg);margin:12px 0 6px}
+.sig{font-size:13px;line-height:1.4;display:flex;gap:8px;margin-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 12px 12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.card.rec{border:2px solid var(--primary);box-shadow:var(--glow)}
+.card .t{font:700 12px var(--head);color:var(--primary);margin-bottom:3px;display:flex;gap:6px;align-items:center}
+.star{font-size:10px;background:var(--accent);color:var(--onaccent);padding:2px 7px;border-radius:999px;font-family:var(--body)}
+.card .m{font-size:14px;line-height:1.35}
+.copy{margin-left:auto;flex:none;width:40px;height:40px;border-radius:12px;background:var(--muted);display:flex;align-items:center;justify-content:center}
+.copy svg{width:18px;height:18px;stroke:var(--fg)}
+.cta{position:absolute;bottom:18px;left:20px;right:20px;height:52px;border-radius:var(--r);background:var(--primary);color:var(--onprimary);font:700 16px var(--head);display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<script>
+const dirs=[
+ {name:"A · Canlı & Cesur",sub:"Pembe-kırmızı ve turuncu, yuvarlak ve eğlenceli yazı tipi. Enerjik, oyuncu, 'flört' hissi en net olan.",
+  v:{bg:"#FFF1F2",fg:"#881337",card:"#FFFFFF",border:"#FECDD3",primary:"#E11D48",onprimary:"#fff",secondary:"#FB7185",onsecondary:"#0F172A",accent:"#EA580C",onaccent:"#000",muted:"#FFE4E6",mutedfg:"#9F1239",head:"Fredoka",body:"Nunito",r:"18px",glow:"0 6px 18px rgba(225,29,72,.18)"}},
+ {name:"B · Gece Modu",sub:"Koyu zemin, neon pembe ve mor vurgular, sade yazı tipi. Gece mesajlaşma ve gizemli 'plan kuruyorum' havası.",
+  v:{bg:"#0F172A",fg:"#F8FAFC",card:"#192134",border:"rgba(255,255,255,.08)",primary:"#FB7185",onprimary:"#0F172A",secondary:"#A78BFA",onsecondary:"#0F172A",accent:"#22C55E",onaccent:"#0F172A",muted:"#232C42",mutedfg:"#94A3B8",head:"Inter",body:"Inter",r:"16px",glow:"0 0 22px rgba(251,113,133,.35)"}},
+ {name:"C · Sade & Akıllı",sub:"Açık lila zemin, mor ve camgöbeği, sade yazı tipi. Temiz, güvenilir 'yapay zekâ asistanı' görünümü.",
+  v:{bg:"#FAF5FF",fg:"#1E1B4B",card:"#FFFFFF",border:"#DDD6FE",primary:"#7C3AED",onprimary:"#fff",secondary:"#A78BFA",onsecondary:"#0F172A",accent:"#0891B2",onaccent:"#fff",muted:"#EDE9FE",mutedfg:"#475569",head:"Inter",body:"Inter",r:"14px",glow:"0 6px 18px rgba(124,58,237,.15)"}}];
+const copy='<div class="copy"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>';
+const replies=[["Smooth Operator","Anlaşıldı, bi dahakine ilk selam benden. Ama sen de kaçma 😏",0],["Funny & Unhinged","Tamam ama bi dahakine beni görürsen gizli ajan gibi izleme, el salla bari 🕵️",0],["Bold & Fearless","Bi dahakini beklemeyelim o zaman. Bu hafta aynı kafede kahve?",1],["Natural & Effortless","Haha olur. Kaçta ordaydın ki?",0]];
+for(const d of dirs){const st=Object.entries(d.v).map(([k,v])=>`--${k}:${k=='head'||k=='body'?`'${v}'`:v}`).join(';');
+document.body.insertAdjacentHTML('beforeend',`<div class="col"><div class="cap">${d.name}</div><div class="sub">${d.sub}</div>
+<div class="phone" style="${st}"><div class="top"><div class="logo">WinRizz</div><div class="badge">2/3 bugün</div></div>
+<div class="section"><div class="vibe"><div class="chips"><span class="chip">Oyuncu</span><span class="chip alt">İlgili</span></div><p>Seni fark etmiş, söylemeyi seçmiş ve topu sana atmış.</p></div>
+<h3>Sinyaller</h3>
+<div class="sig"><span class="dot" style="background:#22C55E"></span><span>"seni gördüm sanırım": fark ettiğini kendisi söylüyor.</span></div>
+<div class="sig"><span class="dot" style="background:#F59E0B"></span><span>"utandımm": utangaçlık ya da şaka; tek başına bir şey kanıtlamaz.</span></div>
+<h3>Cevaplar</h3>
+${replies.map(([t,m,r])=>`<div class="card ${r?'rec':''}"><div><div class="t">${t}${r?'<span class="star">Önerilen</span>':''}</div><div class="m">${m}</div></div>${copy}</div>`).join('')}
+</div><div class="cta">Yeni analiz</div></div></div>`);}
+</script></body></html>
