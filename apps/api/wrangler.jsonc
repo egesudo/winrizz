@@ -1,10 +1,17 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "winrizz-api",
+  "name": "winrizz",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // The web app (PWA, built into apps/mobile/dist) is served from the same Worker and address as the API.
+  // API routes run the Worker; every other path is a static file, and unknown paths fall back to index.html.
+  "assets": {
+    "directory": "../mobile/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*", "/health"]
+  },
   "vars": {
     // Model chosen in P2-2. Change here (no app release needed).
     "CLAUDE_MODEL": "claude-opus-5-5",

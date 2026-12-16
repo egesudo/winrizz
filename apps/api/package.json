@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --ip 0.0.0.0",
-    "deploy": "wrangler deploy",
+    "deploy": "npm run build:web --workspace @winrizz/mobile && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "predev": "node -e \"require('fs').mkdirSync('../mobile/dist',{recursive:true})\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

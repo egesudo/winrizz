@@ -20,6 +20,7 @@ WinRizz is a cross-platform mobile app (Android + iOS) that helps young adults (
 - [`phase1/provider-test.md`](phase1/provider-test.md): a 20-conversation quality test set (Turkish, English, mixed, safety).
 - [`phase1/claude-preview.md`](phase1/claude-preview.md): the reply-quality preview accepted as the quality bar.
 - [`docs/run-on-phone.md`](docs/run-on-phone.md): run the app on your phone with real Claude replies.
+- [`docs/deploy.md`](docs/deploy.md): publish the web app (PWA) and API on Cloudflare.
 
 ## Key decisions so far
 

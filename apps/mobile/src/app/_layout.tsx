@@ -4,8 +4,13 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { Platform } from "react-native";
+import { uiLanguage } from "@/i18n";
 import { AppProvider, useApp } from "@/state/app";
 import { colors } from "@/theme";
+
+// Web: tell browsers and screen readers which language the page is in.
+if (Platform.OS === "web" && typeof document !== "undefined") document.documentElement.lang = uiLanguage;
 
 SplashScreen.preventAutoHideAsync();
 

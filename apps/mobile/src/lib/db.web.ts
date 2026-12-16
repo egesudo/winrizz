@@ -1,5 +1,5 @@
-// Web preview only (design checks in a browser). Same API as db.ts, backed by localStorage.
-// The real apps (iOS/Android) use db.ts with expo-sqlite.
+// Web app (PWA). Same API as db.ts, backed by localStorage on the user's browser (nothing leaves the device).
+// The native apps (iOS/Android) use db.ts with expo-sqlite. History arrives in Phase 4.
 import { ProfilePrefs } from "@winrizz/shared";
 import type { HistoryItem, Settings } from "./db";
 
@@ -14,7 +14,13 @@ const read = <T,>(key: string, fallback: T): T => {
     return fallback;
   }
 };
-const write = (key: string, value: unknown) => globalThis.localStorage?.setItem(key, JSON.stringify(value));
+const write = (key: string, value: unknown) => {
+  try {
+    globalThis.localStorage?.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage full or blocked (some private modes): the app keeps working for this visit.
+  }
+};
 
 export async function getSettings(): Promise<Settings> {
   const stored = read<Partial<Settings>>("wr.settings", {});

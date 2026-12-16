@@ -1,7 +1,10 @@
 // Backend client. The app never talks to the AI provider directly and holds no secrets.
+import { Platform } from "react-native";
 import { AnalyzeResponse, ApiError, type Analysis, type AnalyzeRequest } from "@winrizz/shared";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8787";
+// Web (PWA) is served by the same Worker as the API, so it always calls its own origin
+// (a local .env.local meant for phone testing must not leak into the web build). Native apps need the URL.
+const API_URL = Platform.OS === "web" ? "" : (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8787");
 // The server gives Claude up to 60s plus one retry; past this the user is better off retrying.
 const TIMEOUT_MS = 75_000;
 

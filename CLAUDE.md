@@ -19,4 +19,4 @@
 - Phase 2 is approved. Phase 3 (core MVP) is in progress. Ask only questions that are actually needed.
 - P2-2 model test: the tool is ready in `tools/model-eval/`, waiting for `ANTHROPIC_API_KEY`.
 - UI work must use the `ui-ux-pro-max:ui-ux-pro-max` skill. Visual direction A (Vibrant & Bold) is approved; design system in `design-system/winrizz/MASTER.md`, app theme in `apps/mobile/src/theme`. The logo is the user's own design (P3-3); app icons are generated from `design/logo/winrizz-logo-source.jpg`.
-- Mobile app screens are built (onboarding, reply, first move, profile, result) and checked through a web preview against a mock API. The backend is not deployed yet (see P3-0); `docs/run-on-phone.md` runs it locally for phone tests.
+- Mobile app screens are built (onboarding, reply, first move, profile, result) and checked through a web preview against a mock API. The first public channel is a PWA served by the same Cloudflare Worker as the API (P3-5, `docs/deploy.md`); not deployed yet. `docs/run-on-phone.md` runs things locally for phone tests.
