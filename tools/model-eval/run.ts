@@ -1,11 +1,13 @@
-// Runs the WinRizz test conversations on the selected Claude models.
-// Usage: npm run eval -- [--models=opus,haiku] [--runs=2] [--cases=1,2,3] [--effort=low] [--concurrency=4] [--dry-run]
+// Runs the WinRizz test conversations on the selected models (Claude, or Gemini via the production provider).
+// Usage: npm run eval -- [--models=opus,haiku,gemini] [--runs=2] [--cases=1,2,3] [--effort=low] [--concurrency=4] [--dry-run]
+// Gemini key: GEMINI_API_KEY, or a network secret for generativelanguage.googleapis.com (x-goog-api-key).
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AnalysisSchema, type Analysis } from "./schema.ts";
 import { SYSTEM_PROMPT, buildUserMessage, type EvalCase } from "./prompt.ts";
 import { MODELS, costUsd, type Effort, type ModelConfig } from "./models.ts";
+import { GeminiProvider } from "../../apps/api/src/gemini.ts";
 
 export type RunRecord = {
   caseId: number;
@@ -49,14 +51,45 @@ if (arg("dry-run")) {
   process.exit(0);
 }
 
-const client = new Anthropic();
+let anthropic: Anthropic | null = null;
+const client = () => (anthropic ??= new Anthropic());
 const format = zodOutputFormat(AnalysisSchema);
+// With a network secret the proxy adds the real key; the placeholder is never sent as-is.
+const gemini = (m: ModelConfig) => new GeminiProvider({ apiKey: process.env.GEMINI_API_KEY || "set-by-proxy", model: m.model });
+
+async function runGemini(c: EvalCase, m: ModelConfig, run: number): Promise<RunRecord> {
+  const base = { caseId: c.id, modelKey: m.key, model: m.model, effort: m.effort, run };
+  const req = { mode: c.mode, conversation: c.conversation ?? "", context: c.context, uiLanguage: "tr", replyLanguage: "auto" } as const;
+  for (let attempt = 1; ; attempt++) {
+    const started = performance.now();
+    try {
+      const r = await gemini(m).analyze(req);
+      const latencyMs = Math.round(performance.now() - started);
+      return {
+        ...base, model: r.usage.model, ok: r.kind === "ok", stopReason: r.kind, refusalCategory: r.kind === "refused" ? "safety" : null,
+        latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, costUsd: 0,
+        output: r.kind === "ok" ? r.analysis : null, error: r.kind === "invalid_output" ? "invalid output" : null,
+      };
+    } catch (error) {
+      const e = error as { message?: string; rateLimited?: boolean };
+      if (e.rateLimited && attempt < 4) {
+        console.log(`  case ${c.id}: Gemini rate limit, waiting 30s (attempt ${attempt})`);
+        await new Promise((r) => setTimeout(r, 30_000));
+        continue;
+      }
+      const message = e.message === "provider authentication failed" ? "authentication failed: check the Gemini key" : (e.message ?? String(error));
+      return { ...base, ok: false, stopReason: null, refusalCategory: null, latencyMs: Math.round(performance.now() - started),
+        inputTokens: 0, outputTokens: 0, costUsd: 0, output: null, error: message };
+    }
+  }
+}
 
 async function runOne(c: EvalCase, m: ModelConfig, run: number): Promise<RunRecord> {
+  if (m.key === "gemini") return runGemini(c, m, run);
   const base = { caseId: c.id, modelKey: m.key, model: m.model, effort: m.effort, run };
   const started = performance.now();
   try {
-    const response = await client.messages.parse({
+    const response = await client().messages.parse({
       model: m.model,
       max_tokens: 16000,
       system: SYSTEM_PROMPT,

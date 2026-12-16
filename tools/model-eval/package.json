@@ -2,7 +2,7 @@
   "name": "@winrizz/model-eval",
   "private": true,
   "type": "module",
-  "description": "Phase 2 model-tier test: runs the 20 WinRizz test conversations on Claude models and builds a blind review.",
+  "description": "Phase 2 model-tier test: runs the 20 WinRizz test conversations on Claude or Gemini models and builds a blind review.",
   "scripts": {
     "eval": "tsx run.ts",
     "report": "tsx report.ts",
