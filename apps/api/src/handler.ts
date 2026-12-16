@@ -53,7 +53,7 @@ export function createHandler(deps: HandlerDeps) {
       const result = await deps.provider.analyze(req);
       const meta = {
         route: "analyze", mode: req.mode, ms: Date.now() - started, model: result.usage.model,
-        inTokens: result.usage.inputTokens, outTokens: result.usage.outputTokens,
+        inTokens: result.usage.inputTokens, outTokens: result.usage.outputTokens, cacheReadTokens: result.usage.cacheReadTokens ?? 0,
       };
       if (result.kind === "refused") {
         log({ ...meta, status: 422, outcome: "refused" });

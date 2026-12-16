@@ -1,7 +1,7 @@
 // Thin provider interface (from the product brief). Claude is the only implementation (D4).
 import type { Analysis, AnalyzeRequestParsed } from "@winrizz/shared";
 
-export type ProviderUsage = { model: string; inputTokens: number; outputTokens: number };
+export type ProviderUsage = { model: string; inputTokens: number; outputTokens: number; cacheReadTokens?: number };
 
 export type ProviderResult =
   | { kind: "ok"; analysis: Analysis; usage: ProviderUsage }

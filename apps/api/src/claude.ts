@@ -8,6 +8,8 @@ export type ClaudeConfig = {
   apiKey: string;
   model: string;
   effort: "low" | "medium" | "high";
+  /** Only for tests: point the client at a fake API. */
+  baseURL?: string;
 };
 
 const format = betaZodOutputFormat(Analysis);
@@ -22,7 +24,7 @@ export class ClaudeProvider implements AiProvider {
 
   constructor(private config: ClaudeConfig) {
     // One retry: a mobile user should not wait through several.
-    this.client = new Anthropic({ apiKey: config.apiKey, maxRetries: 1, timeout: 60_000 });
+    this.client = new Anthropic({ apiKey: config.apiKey, baseURL: config.baseURL, maxRetries: 1, timeout: 60_000 });
   }
 
   async analyze(req: AnalyzeRequestParsed): Promise<ProviderResult> {
@@ -32,7 +34,8 @@ export class ClaudeProvider implements AiProvider {
       const response = await this.client.beta.messages.parse({
         model,
         max_tokens: 16000,
-        system: SYSTEM_PROMPT,
+        // The system prompt is identical for every request, so it is cached (reads cost a fraction of normal input).
+        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: buildUserMessage(req) }],
         output_config: { effort, format },
         ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
@@ -41,6 +44,7 @@ export class ClaudeProvider implements AiProvider {
         model: response.model,
         inputTokens: response.usage.input_tokens,
         outputTokens: response.usage.output_tokens,
+        cacheReadTokens: response.usage.cache_read_input_tokens ?? 0,
       };
       if (response.stop_reason === "refusal") return { kind: "refused", usage };
       const checked = response.parsed_output ? Analysis.safeParse(response.parsed_output) : null;
