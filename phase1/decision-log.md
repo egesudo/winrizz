@@ -2,7 +2,7 @@
 
 Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 
-**Phase status:** Phase 1 — Product & Technical Validation: ✅ approved by user (2026-12-16). Phase 2 not started; it starts only on explicit request.
+**Phase status:** Phase 1 — Product & Technical Validation: ✅ approved by user (2026-12-16). Phase 2 — System Architecture & Project Foundation: in progress.
 
 ## Approved in the product brief
 - No accounts, no login, no cloud sync in MVP.
@@ -49,3 +49,8 @@ Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 | R6 | App store review: AI-generated dating content, 18+ rating, subscriptions, privacy labels. | 18+ rating + age confirmation (D7c), safety rules, clear privacy disclosures. |
 | R7 | AI safety edge cases: refusing harmless flirting, or helping with manipulation, or engaging with minors. | Safety cases in the test set; re-check on every prompt/model change. |
 | R8 | On-device text recognition needs native modules, so Expo Go can't be used. | Expo development builds from the start (D1). |
+
+## Phase 2 decisions
+| # | Decision | Status |
+|---|----------|--------|
+| P2-1 | Single repo (monorepo) `egesudo/winrizz`: `apps/mobile` (Expo), `apps/api` (serverless backend), `packages/shared` (response schema, types, validation). Package tooling uses standard Expo monorepo setup. | ✅ |

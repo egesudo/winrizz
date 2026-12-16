@@ -9,7 +9,7 @@ WinRizz is a cross-platform mobile app (Android + iOS) that helps young adults (
 | Phase | Status |
 |---|---|
 | 1. Product & Technical Validation | ✅ Approved |
-| 2. System Architecture & Project Foundation | Not started |
+| 2. System Architecture & Project Foundation | In progress |
 | 3. Core MVP Development | Not started |
 | 4. Advanced Features & Product Integration | Not started |
 | 5. Testing, Optimization & Release | Not started |
