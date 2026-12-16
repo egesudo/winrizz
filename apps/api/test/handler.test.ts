@@ -78,6 +78,7 @@ describe("analyze handler", () => {
     expect(await run({ kind: "refused", usage })).toBe(422);
     expect(await run({ kind: "invalid_output", usage })).toBe(502);
     expect(await run(new ProviderError("down", true))).toBe(503);
+    expect(await run(new ProviderError("provider rate limited", true, true))).toBe(429);
   });
 
   it("never logs conversation content (D7a)", async () => {

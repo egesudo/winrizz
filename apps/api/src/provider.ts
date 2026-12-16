@@ -12,9 +12,10 @@ export interface AiProvider {
   analyze(req: AnalyzeRequestParsed): Promise<ProviderResult>;
 }
 
-/** Thrown for provider failures that are not the user's fault (network, overload, auth). */
+/** Thrown for provider failures that are not the user's fault (network, overload, auth, quota). */
 export class ProviderError extends Error {
-  constructor(message: string, readonly retryable: boolean) {
+  /** rateLimited: the provider's quota or rate limit was hit; the app tells the user to try again shortly. */
+  constructor(message: string, readonly retryable: boolean, readonly rateLimited = false) {
     super(message);
   }
 }

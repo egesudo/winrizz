@@ -1,23 +1,14 @@
-import { ClaudeProvider } from "./claude";
+// Cloudflare Worker entry (alternative host and local `wrangler dev`).
 import { createHandler, type RateLimiter } from "./handler";
+import { createProvider, type ProviderEnv } from "./providers";
 
-export interface Env {
-  ANTHROPIC_API_KEY: string;
-  CLAUDE_MODEL?: string;
-  CLAUDE_EFFORT?: "low" | "medium" | "high";
+export interface Env extends ProviderEnv {
   ANALYZE_LIMITER?: RateLimiter;
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const handle = createHandler({
-      provider: new ClaudeProvider({
-        apiKey: env.ANTHROPIC_API_KEY,
-        model: env.CLAUDE_MODEL ?? "claude-opus-5-5",
-        effort: env.CLAUDE_EFFORT ?? "medium",
-      }),
-      limiter: env.ANALYZE_LIMITER,
-    });
+    const handle = createHandler({ provider: createProvider(env), limiter: env.ANALYZE_LIMITER });
     return handle(request);
   },
 };

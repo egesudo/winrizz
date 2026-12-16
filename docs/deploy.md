@@ -6,12 +6,14 @@ The web app and the API are published together at one address. Vercel is the mai
 
 ### You need
 - A Vercel account (sign up with GitHub).
-- An Anthropic API key with a **monthly spend limit** set in the Claude Console. The link is public, so this cap is the real cost protection.
+- An AI key, one of:
+  - **Gemini** (free tier, no card): create a key at aistudio.google.com → Get API key. Free-tier limits apply, and Google may use texts sent on the free tier to improve its products.
+  - **Anthropic** (paid, prepaid credits): console.anthropic.com; set a **monthly spend limit**.
 
 ### First publish (in the browser, no terminal needed)
 1. vercel.com → **Add New… → Project** → import the `egesudo/winrizz` GitHub repository (allow Vercel access to it).
 2. Leave **Root Directory** as the repository root. Build settings come from `vercel.json` (build command `npm run build:vercel`).
-3. **Environment Variables:** add `ANTHROPIC_API_KEY` with your key (mark it Sensitive). Optional: `CLAUDE_MODEL` (default `claude-opus-5-5`) and `CLAUDE_EFFORT` (default `medium`).
+3. **Environment Variables:** add `GEMINI_API_KEY` **or** `ANTHROPIC_API_KEY` with your key (mark it Sensitive). The app uses whichever key is set (Claude if both; force one with `AI_PROVIDER=gemini` or `claude`). Optional: `GEMINI_MODEL` (default `gemini-flash-latest`), `CLAUDE_MODEL` (default `claude-opus-5-5`), `CLAUDE_EFFORT` (default `medium`).
 4. **Deploy.** The address looks like `https://winrizz-xxxx.vercel.app`.
 
 ### Updates

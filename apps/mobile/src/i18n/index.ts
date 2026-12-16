@@ -8,7 +8,7 @@ const tr = {
   onboarding: {
     title: "WinRizz'e hoş geldin",
     age: "18 yaşından büyüğüm.",
-    consent: "Analiz için yapıştırdığım metnin yurt dışındaki yapay zekâ sağlayıcısına (Anthropic) iletilmesini kabul ediyorum. Metin WinRizz sunucularında saklanmaz.",
+    consent: "Analiz için yapıştırdığım metnin yurt dışındaki yapay zekâ sağlayıcılarına (Anthropic veya Google) iletilmesini kabul ediyorum. Metin WinRizz sunucularında saklanmaz; sağlayıcılar kendi koşullarına göre işleyebilir.",
     note: "Karşındaki kişinin ne hissettiğini kimse kesin bilemez. WinRizz yorum ve öneri sunar.",
     start: "Başla",
   },
@@ -70,7 +70,7 @@ const tr = {
     flirtingOpts: { subtle: "İnce", balanced: "Dengeli", direct: "Direkt" },
     lengthOpts: { short: "Kısa", medium: "Orta" },
     privacyTitle: "Gizlilik",
-    privacy: "Konuşmaların WinRizz sunucularında saklanmaz. Analiz için yapay zekâ sağlayıcımıza (Anthropic) iletilir.",
+    privacy: "Konuşmaların WinRizz sunucularında saklanmaz. Analiz için yapay zekâ sağlayıcımıza (Anthropic veya Google) iletilir. Google'ın ücretsiz hizmeti metinleri ürün geliştirmek için kullanabilir; yapıştırmadan önce ad, telefon ve adres gibi bilgileri silmeni öneririz.",
   },
 };
 
@@ -82,7 +82,7 @@ const en: Strings = {
   onboarding: {
     title: "Welcome to WinRizz",
     age: "I'm 18 or older.",
-    consent: "I agree that the text I paste for analysis is sent to an AI provider outside my country (Anthropic). WinRizz servers don't store it.",
+    consent: "I agree that the text I paste for analysis is sent to AI providers outside my country (Anthropic or Google). WinRizz servers don't store it; the providers may process it under their own terms.",
     note: "Nobody can know for sure what someone else feels. WinRizz gives interpretations and suggestions.",
     start: "Let's go",
   },
@@ -144,7 +144,7 @@ const en: Strings = {
     flirtingOpts: { subtle: "Subtle", balanced: "Balanced", direct: "Direct" },
     lengthOpts: { short: "Short", medium: "Medium" },
     privacyTitle: "Privacy",
-    privacy: "Your chats aren't stored on WinRizz servers. They're sent to our AI provider (Anthropic) for analysis.",
+    privacy: "Your chats aren't stored on WinRizz servers. They're sent to our AI provider (Anthropic or Google) for analysis. Google's free service may use texts to improve its products, so remove names, phone numbers and addresses before pasting.",
   },
 };
 

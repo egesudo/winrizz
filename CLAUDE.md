@@ -10,7 +10,7 @@
 
 ## Product rules that must not be broken
 - No accounts. History and profile stay on the device. The server stores no conversation content.
-- AI is Anthropic Claude only. The key stays server-side and never ships in the app.
+- AI providers: Anthropic Claude, plus Google Gemini added by the user's decision (P3-7). Keys stay server-side and never ship in the app.
 - Don't store screenshots. Text recognition runs on the device, and only the text the user approves is sent.
 - No manipulative suggestions, and never claim to know what the other person feels.
 - 18+ only. If the other person appears to be a minor, give no romantic replies.

@@ -5,7 +5,7 @@ This runs the backend on your computer, so no Cloudflare account is needed. Your
 ## You need
 - Node.js 22 or newer on your computer.
 - The **Expo Go** app on your phone (App Store / Google Play).
-- An Anthropic API key from the Claude Console. Set a monthly spend limit on its workspace.
+- An AI key: a free Gemini key (aistudio.google.com) or an Anthropic key (Claude Console, set a monthly spend limit).
 
 ## Steps
 
@@ -17,8 +17,12 @@ This runs the backend on your computer, so no Cloudflare account is needed. Your
    npm install
    ```
 
-2. Put the key in `apps/api/.dev.vars` (this file is git-ignored and never leaves your computer):
+2. Put the key in `apps/api/.dev.vars` (this file is git-ignored and never leaves your computer). One line, either:
 
+   ```
+   GEMINI_API_KEY=your-key-here
+   ```
+   or
    ```
    ANTHROPIC_API_KEY=your-key-here
    ```
@@ -54,6 +58,6 @@ This runs the backend on your computer, so no Cloudflare account is needed. Your
 - **"Bağlantı kurulamadı" / "Couldn't connect"**: the phone can't reach the backend. Check that both are on the same Wi-Fi, the IP in `.env.local` is right, the backend terminal is still running, and restart the app with `npm start --workspace @winrizz/mobile -- --clear` after changing `.env.local`. Some routers and guest networks block devices from seeing each other.
 - If macOS or Windows asks whether Node may accept incoming connections, allow it on private networks; otherwise the phone can't connect.
 - If Expo Go says the project is incompatible with its version, update Expo Go from the store.
-- **"Bir şeyler ters gitti" / "Something went wrong"**: look at the backend terminal. `"reason":"provider authentication failed"` means the key in `.dev.vars` is wrong; restart the backend after fixing it.
+- **"Bir şeyler ters gitti" / "Something went wrong"**: look at the backend terminal. `"reason":"provider authentication failed"` means the key in `.dev.vars` is wrong; `"provider model not found"` means `GEMINI_MODEL` names a model that doesn't exist; restart the backend after fixing it.
 - The backend terminal shows one line per analysis (time, tokens, outcome). It never prints the conversation.
 - Screenshot reading (Phase 4) will need a development build; Expo Go is enough until then.

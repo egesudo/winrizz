@@ -25,6 +25,6 @@ WinRizz is a cross-platform mobile app (Android + iOS) that helps young adults (
 ## Key decisions so far
 
 - Mobile app: React Native + Expo (TypeScript).
-- AI: Anthropic Claude only, called from a serverless backend. Keys never ship in the app.
+- AI: Anthropic Claude or Google Gemini (chosen by a server setting), called from a serverless backend. Keys never ship in the app.
 - No accounts. History and profile stay on the device. The server stores no conversation content.
 - Screenshots are read on the phone; only the text the user approves is sent.

@@ -1,16 +1,10 @@
 // Vercel entry (Node.js function). Adapts Node's request/response to the shared fetch-style handler.
 // Bundled into .vercel/output by scripts/build-vercel.mjs. Settings come from Vercel environment variables.
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ClaudeProvider } from "./claude";
 import { createHandler } from "./handler";
+import { createProvider } from "./providers";
 
-const handle = createHandler({
-  provider: new ClaudeProvider({
-    apiKey: process.env.ANTHROPIC_API_KEY ?? "",
-    model: process.env.CLAUDE_MODEL ?? "claude-opus-5-5",
-    effort: (process.env.CLAUDE_EFFORT as "low" | "medium" | "high" | undefined) ?? "medium",
-  }),
-});
+const handle = createHandler({ provider: createProvider(process.env) });
 
 export default async function vercelHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const chunks: Buffer[] = [];

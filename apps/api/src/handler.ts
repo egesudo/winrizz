@@ -73,6 +73,10 @@ export function createHandler(deps: HandlerDeps) {
       const retryable = error instanceof ProviderError ? error.retryable : true;
       // ProviderError messages are our own fixed strings (e.g. "provider authentication failed"), never user content.
       const reason = error instanceof ProviderError ? error.message : "unexpected";
+      if (error instanceof ProviderError && error.rateLimited) {
+        log({ route: "analyze", status: 429, outcome: "provider_rate_limited", reason, ms: Date.now() - started });
+        return fail("rate_limited", "the AI service is busy, try again shortly", 429);
+      }
       log({ route: "analyze", status: 503, outcome: "provider_error", reason, retryable, ms: Date.now() - started });
       return fail(retryable ? "upstream_error" : "internal_error", "the AI service is unavailable", 503);
     }

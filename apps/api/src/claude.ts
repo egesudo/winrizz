@@ -51,7 +51,7 @@ export class ClaudeProvider implements AiProvider {
       if (response.stop_reason !== "end_turn" || !checked?.success) return { kind: "invalid_output", usage };
       return { kind: "ok", analysis: checked.data, usage };
     } catch (error) {
-      if (error instanceof Anthropic.RateLimitError) throw new ProviderError("provider rate limited", true);
+      if (error instanceof Anthropic.RateLimitError) throw new ProviderError("provider rate limited", true, true);
       if (error instanceof Anthropic.AuthenticationError) throw new ProviderError("provider authentication failed", false);
       if (error instanceof Anthropic.APIError) throw new ProviderError(`provider error ${error.status}`, (error.status ?? 500) >= 500);
       throw new ProviderError(error instanceof Error ? error.message : "provider call failed", true);
