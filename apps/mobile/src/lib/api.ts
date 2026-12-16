@@ -2,8 +2,10 @@
 import { AnalyzeResponse, ApiError, type Analysis, type AnalyzeRequest } from "@winrizz/shared";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8787";
+// The server gives Claude up to 60s plus one retry; past this the user is better off retrying.
+const TIMEOUT_MS = 75_000;
 
-export type AnalyzeErrorCode = ApiError["error"]["code"] | "network" | "bad_response";
+export type AnalyzeErrorCode = ApiError["error"]["code"] | "network" | "timeout" | "bad_response";
 
 export class AnalyzeError extends Error {
   constructor(readonly code: AnalyzeErrorCode) {
@@ -11,19 +13,34 @@ export class AnalyzeError extends Error {
   }
 }
 
-export async function analyze(req: AnalyzeRequest, signal?: AbortSignal): Promise<Analysis> {
+export async function analyze(req: AnalyzeRequest, signal?: AbortSignal, timeoutMs = TIMEOUT_MS): Promise<Analysis> {
+  // One controller for both the caller's cancel and our timeout (AbortSignal.any is not available everywhere).
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onCancel = () => controller.abort();
+  signal?.addEventListener("abort", onCancel);
+
   let res: Response;
+  let body: unknown;
   try {
     res = await fetch(`${API_URL}/v1/analyze`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(req),
-      signal,
+      signal: controller.signal,
     });
+    body = await res.json().catch(() => null);
   } catch {
-    throw new AnalyzeError("network");
+    throw new AnalyzeError(timedOut ? "timeout" : "network");
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onCancel);
   }
-  const body: unknown = await res.json().catch(() => null);
+  if (timedOut) throw new AnalyzeError("timeout");
   if (!res.ok) {
     const err = ApiError.safeParse(body);
     throw new AnalyzeError(err.success ? err.data.error.code : "bad_response");

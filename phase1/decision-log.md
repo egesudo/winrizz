@@ -64,3 +64,10 @@ Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 | P2-8 | Visual direction: "A: Vibrant & Bold" (rose #E11D48, warm pink background, orange accent, Feather icons). Mockups in `design/directions.html`. | ✅ |
 | P2-9 | Heading font: Baloo 2 instead of Fredoka, because Fredoka misplaces the cedilla on Turkish ş/Ş. Body font: Nunito. | ✅ |
 | P2-10 | Navigation: 3 bottom tabs (Cevapla / İlk Hamle / Profil) plus a result screen. History is not saved yet; it arrives in Phase 4 with its user controls. | ✅ (default) |
+
+## Phase 3 decisions
+| # | Decision | Status |
+|---|----------|--------|
+| P3-0 | Phase 2 approved by the user. Backend deploy to Cloudflare is pending: the user declined to give a Cloudflare token to the cloud session. Options: the user deploys from their own computer (`wrangler login`), or adds the token to the "winrizz" environment later. | ⏳ deploy |
+| P3-1 | Phone testing before deploy: backend runs locally with `wrangler dev` (no Cloudflare account), app runs in Expo Go pointed at it. Guide in `docs/run-on-phone.md`. | ✅ (default) |
+| P3-2 | App requests time out after 75s with their own message; the keyboard no longer covers inputs; the tab bar hides while typing. | ✅ |

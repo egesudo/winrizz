@@ -16,7 +16,7 @@
 - 18+ only. If the other person appears to be a minor, give no romantic replies.
 
 ## Current state
-- Phase 2 (architecture and foundation) is in progress. The user wants to move straight into building the app after the model test, asking only questions that are actually needed.
+- Phase 2 is approved. Phase 3 (core MVP) is in progress. Ask only questions that are actually needed.
 - P2-2 model test: the tool is ready in `tools/model-eval/`, waiting for `ANTHROPIC_API_KEY`.
 - UI work must use the `ui-ux-pro-max:ui-ux-pro-max` skill. Visual direction A (Vibrant & Bold) is approved; design system in `design-system/winrizz/MASTER.md`, app theme in `apps/mobile/src/theme`. The logo is not designed yet and needs user approval.
-- Mobile app screens are built (onboarding, reply, first move, profile, result) and checked through a web preview against a mock API. The backend is not deployed yet.
+- Mobile app screens are built (onboarding, reply, first move, profile, result) and checked through a web preview against a mock API. The backend is not deployed yet (see P3-0); `docs/run-on-phone.md` runs it locally for phone tests.

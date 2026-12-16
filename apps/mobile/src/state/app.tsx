@@ -4,7 +4,7 @@ import type { Analysis, AnalyzeRequest } from "@winrizz/shared";
 import { AnalyzeError, analyze } from "@/lib/api";
 import { getSettings, getUsageToday, recordUsage, setSetting, type Settings } from "@/lib/db";
 
-export type ErrorCode = "network" | "rate_limited" | "refused" | "invalid_request" | "limit" | "generic";
+export type ErrorCode = "network" | "timeout" | "rate_limited" | "refused" | "invalid_request" | "limit" | "generic";
 
 export type AnalysisStatus =
   | { kind: "idle" }
@@ -29,6 +29,7 @@ function toErrorCode(error: unknown): ErrorCode {
   if (!(error instanceof AnalyzeError)) return "generic";
   switch (error.code) {
     case "network":
+    case "timeout":
     case "rate_limited":
     case "refused":
     case "invalid_request":

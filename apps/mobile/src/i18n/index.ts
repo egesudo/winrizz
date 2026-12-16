@@ -50,6 +50,7 @@ const tr = {
   vibes: { playful: "Oyuncu", friendly: "Arkadaşça", flirty: "Flörtöz", neutral: "Nötr", distant: "Mesafeli", engaged: "İlgili", ambiguous: "Belirsiz" },
   errors: {
     network: "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+    timeout: "Cevap çok gecikti. Biraz sonra tekrar dene.",
     rate_limited: "Biraz hızlı gittin. Birkaç saniye bekleyip tekrar dene.",
     refused: "Bu isteğe yardımcı olamıyorum. Konuşmayı değiştirip tekrar dene.",
     invalid_request: "Bu metinle analiz yapamadım. Kontrol edip tekrar dene.",
@@ -123,6 +124,7 @@ const en: Strings = {
   vibes: { playful: "Playful", friendly: "Friendly", flirty: "Flirty", neutral: "Neutral", distant: "Distant", engaged: "Engaged", ambiguous: "Ambiguous" },
   errors: {
     network: "Couldn't connect. Check your internet and try again.",
+    timeout: "That took too long. Try again in a moment.",
     rate_limited: "Slow down a little. Try again in a few seconds.",
     refused: "I can't help with this one. Change the chat and try again.",
     invalid_request: "I couldn't analyze this text. Check it and try again.",
