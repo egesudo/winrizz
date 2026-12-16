@@ -54,3 +54,5 @@ Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 | # | Decision | Status |
 |---|----------|--------|
 | P2-1 | Single repo (monorepo) `egesudo/winrizz`: `apps/mobile` (Expo), `apps/api` (serverless backend), `packages/shared` (response schema, types, validation). Package tooling uses standard Expo monorepo setup. | ✅ |
+| P2-2 | Claude model: choose by blind test of Opus 5.5 vs Haiku 5.5 on the 20-case set (`tools/model-eval/`). | ✅ method · ⏳ waiting for ANTHROPIC_API_KEY |
+| P2-0 | User instruction: after the model test, go straight into building the app; ask only necessary questions. UI work uses the ui-ux-pro-max skill; visual identity still needs user approval. | ✅ |

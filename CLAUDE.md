@@ -1,0 +1,21 @@
+# WinRizz: working notes for Claude
+
+## How to work with the user
+- Talk to the user in Turkish. Keep messages short and plain, without heavy technical jargon.
+- Ask one important question at a time. Explain why it matters, show the options with trade-offs, and give a recommendation.
+- Don't ask anything already decided. Decisions live in `phase1/decision-log.md` (Phase 1 and Phase 2 sections). Record every new decision there.
+- Phase control: work only on the phase the user has started. Current status is in `README.md`.
+- No unnecessary features, infrastructure or AI token use. No over-engineering.
+- So far, commits have gone straight to `main` at the user's request, with no pull requests.
+
+## Product rules that must not be broken
+- No accounts. History and profile stay on the device. The server stores no conversation content.
+- AI is Anthropic Claude only. The key stays server-side and never ships in the app.
+- Don't store screenshots. Text recognition runs on the device, and only the text the user approves is sent.
+- No manipulative suggestions, and never claim to know what the other person feels.
+- 18+ only. If the other person appears to be a minor, give no romantic replies.
+
+## Current state
+- Phase 2 (architecture and foundation) is in progress. The user wants to move straight into building the app after the model test, asking only questions that are actually needed.
+- P2-2 model test: the tool is ready in `tools/model-eval/`, waiting for `ANTHROPIC_API_KEY`.
+- UI work must use the `ui-ux-pro-max:ui-ux-pro-max` skill. The visual identity (colours, logo, style) must be approved by the user before it is implemented.

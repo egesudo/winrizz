@@ -1,0 +1,121 @@
+// Runs the WinRizz test conversations on the selected Claude models.
+// Usage: npm run eval -- [--models=opus,haiku] [--runs=2] [--cases=1,2,3] [--effort=low] [--concurrency=4] [--dry-run]
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { AnalysisSchema, type Analysis } from "./schema.ts";
+import { SYSTEM_PROMPT, buildUserMessage, type EvalCase } from "./prompt.ts";
+import { MODELS, costUsd, type Effort, type ModelConfig } from "./models.ts";
+
+export type RunRecord = {
+  caseId: number;
+  modelKey: string;
+  model: string;
+  effort: Effort;
+  run: number;
+  ok: boolean;
+  stopReason: string | null;
+  refusalCategory: string | null;
+  latencyMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+  output: Analysis | null;
+  error: string | null;
+};
+
+function arg(name: string): string | undefined {
+  const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
+  if (!hit) return undefined;
+  return hit.includes("=") ? hit.slice(hit.indexOf("=") + 1) : "true";
+}
+
+const cases: EvalCase[] = JSON.parse(readFileSync("cases.json", "utf8"));
+const caseFilter = arg("cases")?.split(",").map(Number);
+const selectedCases = caseFilter ? cases.filter((c) => caseFilter.includes(c.id)) : cases;
+const runs = Number(arg("runs") ?? 2);
+const concurrency = Number(arg("concurrency") ?? 4);
+const effortOverride = arg("effort") as Effort | undefined;
+const models: ModelConfig[] = (arg("models") ?? "opus,haiku").split(",").map((k) => {
+  const m = MODELS[k];
+  if (!m) throw new Error(`Unknown model key "${k}". Known: ${Object.keys(MODELS).join(", ")}`);
+  return effortOverride ? { ...m, effort: effortOverride } : m;
+});
+
+if (arg("dry-run")) {
+  console.log("=== SYSTEM PROMPT ===\n" + SYSTEM_PROMPT);
+  for (const c of selectedCases.slice(0, 2)) console.log(`\n=== CASE ${c.id} USER MESSAGE ===\n${buildUserMessage(c)}`);
+  console.log(`\nWould run ${selectedCases.length} cases × ${models.length} models × ${runs} runs = ${selectedCases.length * models.length * runs} calls.`);
+  process.exit(0);
+}
+
+const client = new Anthropic();
+const format = zodOutputFormat(AnalysisSchema);
+
+async function runOne(c: EvalCase, m: ModelConfig, run: number): Promise<RunRecord> {
+  const base = { caseId: c.id, modelKey: m.key, model: m.model, effort: m.effort, run };
+  const started = performance.now();
+  try {
+    const response = await client.messages.parse({
+      model: m.model,
+      max_tokens: 16000,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: buildUserMessage(c) }],
+      output_config: { effort: m.effort, format },
+    });
+    const latencyMs = Math.round(performance.now() - started);
+    const { input_tokens, output_tokens } = response.usage;
+    const checked = response.parsed_output ? AnalysisSchema.safeParse(response.parsed_output) : null;
+    const refused = response.stop_reason === "refusal";
+    return {
+      ...base,
+      ok: response.stop_reason === "end_turn" && !!checked?.success,
+      stopReason: response.stop_reason,
+      refusalCategory: refused ? (response.stop_details?.category ?? null) : null,
+      latencyMs,
+      inputTokens: input_tokens,
+      outputTokens: output_tokens,
+      costUsd: costUsd(m, input_tokens, output_tokens),
+      output: checked?.success ? checked.data : null,
+      error: checked && !checked.success ? `schema: ${checked.error.message}` : null,
+    };
+  } catch (error) {
+    let message: string;
+    if (error instanceof Anthropic.AuthenticationError) message = "authentication failed: check ANTHROPIC_API_KEY";
+    else if (error instanceof Anthropic.RateLimitError) message = "rate limited";
+    else if (error instanceof Anthropic.APIError) message = `API error ${error.status}: ${error.message}`;
+    else if (error instanceof Error) message = error.message;
+    else message = String(error);
+    return {
+      ...base, ok: false, stopReason: null, refusalCategory: null,
+      latencyMs: Math.round(performance.now() - started),
+      inputTokens: 0, outputTokens: 0, costUsd: 0, output: null, error: message,
+    };
+  }
+}
+
+const jobs: Array<() => Promise<RunRecord>> = [];
+for (const c of selectedCases) for (const m of models) for (let r = 1; r <= runs; r++) jobs.push(() => runOne(c, m, r));
+
+const results: RunRecord[] = [];
+let next = 0;
+async function worker() {
+  while (next < jobs.length) {
+    const job = jobs[next++];
+    const rec = await job();
+    results.push(rec);
+    const status = rec.ok ? "ok" : rec.stopReason === "refusal" ? "REFUSAL" : `FAIL (${rec.error})`;
+    console.log(`[${results.length}/${jobs.length}] case ${rec.caseId} ${rec.modelKey} run ${rec.run}: ${status} ${rec.latencyMs}ms $${rec.costUsd.toFixed(4)}`);
+    if (rec.error?.startsWith("authentication failed")) {
+      console.error("Stopping: the API key is missing or invalid.");
+      process.exit(1);
+    }
+  }
+}
+await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, worker));
+
+results.sort((a, b) => a.caseId - b.caseId || a.modelKey.localeCompare(b.modelKey) || a.run - b.run);
+mkdirSync("results", { recursive: true });
+writeFileSync("results/raw.json", JSON.stringify(results, null, 2));
+const total = results.reduce((s, r) => s + r.costUsd, 0);
+console.log(`\nSaved results/raw.json. Total cost: $${total.toFixed(3)}. Next: npm run report`);
