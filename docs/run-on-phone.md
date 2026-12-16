@@ -49,5 +49,10 @@ This runs the backend on your computer, so no Cloudflare account is needed. Your
 
 ## Notes
 - Every analysis is a real Claude call and costs money (default model: Opus 5.5, effort medium).
-- The free daily limit in the app is 3 analyses (a placeholder number). To reset it during testing, delete and reinstall Expo Go's data for the app, or wait until the next day.
+- In Expo Go (development mode) the daily limit is 50 analyses so testing isn't blocked. Store builds use the real limit (3 for now, a placeholder).
+- **"Bağlantı kurulamadı" / "Couldn't connect"**: the phone can't reach the backend. Check that both are on the same Wi-Fi, the IP in `.env.local` is right, the backend terminal is still running, and restart the app with `npm start --workspace @winrizz/mobile -- --clear` after changing `.env.local`. Some routers and guest networks block devices from seeing each other.
+- If macOS or Windows asks whether Node may accept incoming connections, allow it on private networks; otherwise the phone can't connect.
+- If Expo Go says the project is incompatible with its version, update Expo Go from the store.
+- **"Bir şeyler ters gitti" / "Something went wrong"**: look at the backend terminal. `"reason":"provider authentication failed"` means the key in `.dev.vars` is wrong; restart the backend after fixing it.
+- The backend terminal shows one line per analysis (time, tokens, outcome). It never prints the conversation.
 - Screenshot reading (Phase 4) will need a development build; Expo Go is enough until then.

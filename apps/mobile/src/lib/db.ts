@@ -101,8 +101,8 @@ export async function clearHistory(): Promise<void> {
 }
 
 // ---------- Daily usage (D3: counted on the phone, D6: free = daily limit) ----------
-/** Placeholder until D6a sets the real number. */
-export const FREE_DAILY_LIMIT = 3;
+/** Placeholder until D6a sets the real number. Development builds (Expo Go) allow 50 so testing isn't blocked. */
+export const FREE_DAILY_LIMIT = __DEV__ ? 50 : 3;
 
 export function localDay(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");

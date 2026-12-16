@@ -67,7 +67,9 @@ export function createHandler(deps: HandlerDeps) {
       return json({ analysis: result.analysis });
     } catch (error) {
       const retryable = error instanceof ProviderError ? error.retryable : true;
-      log({ route: "analyze", status: 503, outcome: "provider_error", retryable, ms: Date.now() - started });
+      // ProviderError messages are our own fixed strings (e.g. "provider authentication failed"), never user content.
+      const reason = error instanceof ProviderError ? error.message : "unexpected";
+      log({ route: "analyze", status: 503, outcome: "provider_error", reason, retryable, ms: Date.now() - started });
       return fail(retryable ? "upstream_error" : "internal_error", "the AI service is unavailable", 503);
     }
   };
