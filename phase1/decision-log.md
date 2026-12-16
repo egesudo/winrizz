@@ -54,5 +54,10 @@ Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 | # | Decision | Status |
 |---|----------|--------|
 | P2-1 | Single repo (monorepo) `egesudo/winrizz`: `apps/mobile` (Expo), `apps/api` (serverless backend), `packages/shared` (response schema, types, validation). Package tooling uses standard Expo monorepo setup. | ✅ |
-| P2-2 | Claude model: choose by blind test of Opus 5.5 vs Haiku 5.5 on the 20-case set (`tools/model-eval/`). | ✅ method · ⏳ waiting for ANTHROPIC_API_KEY |
+| P2-2 | Claude model: user chose to build without waiting for the test. Default `claude-opus-5-5` (effort medium), set as a backend config value (`apps/api/wrangler.jsonc`); the Opus vs Haiku test (`tools/model-eval/`) can run later in a session that has ANTHROPIC_API_KEY. | ✅ default · ⏳ test later |
 | P2-0 | User instruction: after the model test, go straight into building the app; ask only necessary questions. UI work uses the ui-ux-pro-max skill; visual identity still needs user approval. | ✅ |
+| P2-3 | API contract in `packages/shared`: one endpoint `POST /v1/analyze` (mode reply / first_move, conversation, optional context, uiLanguage, replyLanguage auto/tr/en, optional profile prefs) → structured analysis (vibe, signals, 4 replies, recommended, safety_note). | ✅ (default, adjustable) |
+| P2-4 | Cost safety net: Cloudflare per-IP rate limit (20 requests/min) + a monthly spend limit on the Anthropic workspace (set in the Claude Console, no extra infrastructure). Refusal fallbacks on for Opus/Sonnet. | ✅ (default, adjustable) |
+| P2-5 | On-device storage: expo-sqlite (settings, history, daily usage counter). | ✅ |
+| P2-6 | Store purchases: postponed until the core app works (needs store accounts). | ⏳ |
+| P2-7 | Consent: first launch shows one screen with 18+ confirmation + data-processing consent (KVKK); final legal text needs review. | ✅ (default) |

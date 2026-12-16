@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "winrizz-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    // Model chosen in P2-2. Change here (no app release needed).
+    "CLAUDE_MODEL": "claude-opus-5-5",
+    "CLAUDE_EFFORT": "medium"
+  },
+  // Cost safety net (D3a): per-IP limit. ANTHROPIC_API_KEY is a secret:
+  // `npx wrangler secret put ANTHROPIC_API_KEY` (never commit it).
+  "ratelimits": [
+    { "name": "ANALYZE_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ]
+}
