@@ -61,3 +61,6 @@ Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 | P2-5 | On-device storage: expo-sqlite (settings, history, daily usage counter). | ✅ |
 | P2-6 | Store purchases: postponed until the core app works (needs store accounts). | ⏳ |
 | P2-7 | Consent: first launch shows one screen with 18+ confirmation + data-processing consent (KVKK); final legal text needs review. | ✅ (default) |
+| P2-8 | Visual direction: "A: Vibrant & Bold" (rose #E11D48, warm pink background, orange accent, Feather icons). Mockups in `design/directions.html`. | ✅ |
+| P2-9 | Heading font: Baloo 2 instead of Fredoka, because Fredoka misplaces the cedilla on Turkish ş/Ş. Body font: Nunito. | ✅ |
+| P2-10 | Navigation: 3 bottom tabs (Cevapla / İlk Hamle / Profil) plus a result screen. History is not saved yet; it arrives in Phase 4 with its user controls. | ✅ (default) |
