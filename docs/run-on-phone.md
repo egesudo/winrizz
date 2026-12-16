@@ -48,7 +48,8 @@ This runs the backend on your computer, so no Cloudflare account is needed. Your
 7. Scan the QR code: with the Expo Go app on Android, or with the Camera app on iPhone.
 
 ## Notes
-- Every analysis is a real Claude call and costs money (default model: Opus 5.5, effort medium).
+- Every analysis is a real Claude call and costs money (default model: Opus 5.5, effort medium, roughly $0.02-0.06 per analysis).
+- Cheaper testing: add `CLAUDE_MODEL=claude-haiku-5-5` to `apps/api/.dev.vars` and restart the backend. Haiku 5.5 costs about $0.001 per analysis but writes weaker replies; judge reply quality on Opus.
 - In Expo Go (development mode) the daily limit is 50 analyses so testing isn't blocked. Store builds use the real limit (3 for now, a placeholder).
 - **"Bağlantı kurulamadı" / "Couldn't connect"**: the phone can't reach the backend. Check that both are on the same Wi-Fi, the IP in `.env.local` is right, the backend terminal is still running, and restart the app with `npm start --workspace @winrizz/mobile -- --clear` after changing `.env.local`. Some routers and guest networks block devices from seeing each other.
 - If macOS or Windows asks whether Node may accept incoming connections, allow it on private networks; otherwise the phone can't connect.
