@@ -70,4 +70,4 @@ Status key: ✅ approved · 💡 suggestion (not approved) · ⏳ open
 |---|----------|--------|
 | P3-0 | Phase 2 approved by the user. Backend deploy to Cloudflare is pending: the user declined to give a Cloudflare token to the cloud session. Options: the user deploys from their own computer (`wrangler login`), or adds the token to the "winrizz" environment later. | ⏳ deploy |
 | P3-1 | Phone testing before deploy: backend runs locally with `wrangler dev` (no Cloudflare account), app runs in Expo Go pointed at it. Guide in `docs/run-on-phone.md`. | ✅ (default) |
-| P3-2 | App requests time out after 75s with their own message; the keyboard no longer covers inputs; the tab bar hides while typing. | ✅ |
+| P3-2 | App requests time out after 75s with their own message; the keyboard no longer covers inputs; the tab bar hides while typing. Input placeholder colour raised to #BE4B6A (4.8:1 contrast, was 2.7:1). | ✅ |

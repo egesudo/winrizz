@@ -20,6 +20,7 @@ export const colors = {
   ambiguous: "#D97706",
   negative: "#DC2626",
   disabled: "#FDA4AF",
+  placeholder: "#BE4B6A", // 4.8:1 on white inputs
 } as const;
 
 export const fonts = {

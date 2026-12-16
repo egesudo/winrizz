@@ -93,7 +93,7 @@ export function TextArea({ label, style, onFocus, onBlur, ...props }: TextInputP
       <TextInput
         multiline
         textAlignVertical="top"
-        placeholderTextColor={colors.secondary}
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel={label}
         {...props}
         onFocus={(e) => { setFocused(true); onFocus?.(e); }}
