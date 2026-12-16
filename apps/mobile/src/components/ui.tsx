@@ -3,6 +3,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { uiLanguage } from "@/i18n";
 import { colors, fonts, iconSize, radius, space, touch, type } from "@/theme";
 
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
@@ -29,7 +30,11 @@ export function Title({ title, subtitle, right }: { title: string; subtitle?: st
 }
 
 export function SectionLabel({ children }: { children: string }) {
-  return <Text style={[type.section, styles.section]} accessibilityRole="header">{children}</Text>;
+  return (
+    <Text style={[type.section, styles.section]} accessibilityRole="header">
+      {(uiLanguage === "tr" ? children.replace(/i/g, "İ") : children).toUpperCase()}
+    </Text>
+  );
 }
 
 type ButtonProps = {

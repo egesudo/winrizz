@@ -39,7 +39,7 @@ export const touch = 48;
 export const type = {
   title: { fontFamily: fonts.headingBold, fontSize: 28, lineHeight: 34, color: colors.foreground },
   subtitle: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.mutedForeground },
-  section: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.6, textTransform: "uppercase" as const, color: colors.mutedForeground },
+  section: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.6, color: colors.mutedForeground },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.foreground },
   small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.mutedForeground },
   label: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.foreground },
