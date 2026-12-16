@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "build:vercel": "npm run build:web --workspace @winrizz/mobile && node apps/api/scripts/build-vercel.mjs"
   },
   "allowScripts": {
     "workerd@1.20261210.1": true,

@@ -1,41 +1,37 @@
 # Publish WinRizz on the web (PWA)
 
-One Cloudflare Worker serves both the web app and the API at the same address, for example
-`https://winrizz.<your-subdomain>.workers.dev`. People open the link; on a phone they can add it to the home screen and it opens like an app.
+The web app and the API are published together at one address. Vercel is the main option (P3-6); Cloudflare still works (see the end).
 
-## You need
-- A free Cloudflare account.
-- An Anthropic API key with a **monthly spend limit** set in the Claude Console (the link is public, so this cap is the real cost protection).
-- Node.js 22+ and the repo installed (`npm install` at the root).
+## Vercel (main)
 
-## First publish
+### You need
+- A Vercel account (sign up with GitHub).
+- An Anthropic API key with a **monthly spend limit** set in the Claude Console. The link is public, so this cap is the real cost protection.
 
-```bash
-cd apps/api
-```
-```bash
-npx wrangler login
-```
-```bash
-npm run deploy
-```
-```bash
-npx wrangler secret put ANTHROPIC_API_KEY
-```
+### First publish (in the browser, no terminal needed)
+1. vercel.com → **Add New… → Project** → import the `egesudo/winrizz` GitHub repository (allow Vercel access to it).
+2. Leave **Root Directory** as the repository root. Build settings come from `vercel.json` (build command `npm run build:vercel`).
+3. **Environment Variables:** add `ANTHROPIC_API_KEY` with your key (mark it Sensitive). Optional: `CLAUDE_MODEL` (default `claude-opus-5-5`) and `CLAUDE_EFFORT` (default `medium`).
+4. **Deploy.** The address looks like `https://winrizz-xxxx.vercel.app`.
 
-- `wrangler login` opens the browser to sign in to Cloudflare.
-- `npm run deploy` builds the web app and publishes it with the API. On the first run Cloudflare may ask you to pick a `workers.dev` subdomain.
-- `wrangler secret put` asks for the Anthropic key; it is stored only in Cloudflare.
-- The last lines of `npm run deploy` print the address.
+### Updates
+Every push to `main` deploys automatically. Changing an environment variable needs a redeploy (Deployments → … → Redeploy).
 
-## Updating
-Run `npm run deploy` again in `apps/api`. Everyone gets the new version on their next visit.
+### Costs and limits
+- **Hobby plan is for personal, non-commercial use.** It is fine for testing and a free beta; once Pro subscriptions start, move to Vercel Pro or to Cloudflare (code is ready for both).
+- Per-IP rate limiting: add a rate-limit rule in **Firewall** for `/v1/analyze` (for example 20 requests per minute per IP) if your plan offers it. The Anthropic spend limit is required either way.
+- The function may run up to 120 s (`maxDuration`); one analysis normally takes far less.
+
+### How it works
+`npm run build:vercel` builds the web app, bundles the API into one Node.js function and writes Vercel's Build Output folder (`.vercel/output`) with routing and security headers (`apps/api/scripts/build-vercel.mjs`).
 
 ## Install on a phone
 - **iPhone (Safari):** Share → Add to Home Screen.
 - **Android (Chrome):** menu → Install app / Add to Home screen.
 
+## Cloudflare (alternative)
+In `apps/api`: `npx wrangler login`, `npm run deploy`, then `npx wrangler secret put ANTHROPIC_API_KEY`. One Worker serves the app and the API (`wrangler.jsonc`), with a built-in per-IP limit of 20 requests per minute. The free plan allows commercial use.
+
 ## Notes
-- The daily limit is counted in the browser (decision D3); the per-IP rate limit (20/min) and the Anthropic spend limit protect costs.
-- Model and effort are set in `apps/api/wrangler.jsonc` (`CLAUDE_MODEL`, `CLAUDE_EFFORT`); change and redeploy, no app update needed.
+- The daily limit is counted in the browser (decision D3).
 - Before sharing the link publicly: privacy notice and terms page (KVKK), see the decision log.

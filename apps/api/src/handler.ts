@@ -27,7 +27,11 @@ export function createHandler(deps: HandlerDeps) {
     if (request.method !== "POST") return fail("invalid_request", "method not allowed", 405);
 
     const started = Date.now();
-    const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+    const ip =
+      request.headers.get("cf-connecting-ip") ??
+      request.headers.get("x-real-ip") ??
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "unknown";
     if (deps.limiter && !(await deps.limiter.limit({ key: ip })).success) {
       log({ route: "analyze", status: 429, reason: "ip_rate_limit" });
       return fail("rate_limited", "too many requests", 429);
