@@ -8,5 +8,9 @@
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
+  },
+  "allowScripts": {
+    "workerd@1.20261210.1": true,
+    "esbuild@0.28.2": true
   }
 }
