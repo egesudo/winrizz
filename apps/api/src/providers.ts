@@ -16,10 +16,11 @@ export type ProviderEnv = {
 };
 
 /**
- * Default Gemini models, tried in order. Each has its own free daily quota, and when Google's newest
- * Flash is overloaded ("high demand") an older Flash or Flash-Lite usually still answers (P3-8).
+ * Default Gemini models, tried in order (P3-8, P3-9). Each has its own free daily quota. Flash-Lite
+ * comes first: on the free tier it answers in 2-7s, while Flash often takes 30-60s or is overloaded.
+ * Flash stays as the fallback when both Lite models are busy or out of quota.
  */
-export const DEFAULT_GEMINI_MODELS = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"];
+export const DEFAULT_GEMINI_MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3.5-flash"];
 const THINKING_LEVELS = ["MINIMAL", "LOW", "MEDIUM", "HIGH"] as const;
 
 export function chooseProvider(env: ProviderEnv): "claude" | "gemini" {

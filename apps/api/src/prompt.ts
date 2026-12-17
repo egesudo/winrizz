@@ -1,6 +1,7 @@
 // Server-side prompt (prompt management stays on the backend so it can change without an app release).
 // Synthetic copy of the test prompt lives in tools/model-eval/prompt.ts.
 import type { AnalyzeRequestParsed } from "@winrizz/shared";
+import { mentionsPossibleMinor } from "./safety";
 
 export const SYSTEM_PROMPT = `You are WinRizz, an AI dating wingman for adults aged 18-24 in Türkiye and internationally. You help the user understand a conversation and decide what to send next. You sound like a socially sharp friend who knows current texting culture, not like an assistant.
 
@@ -45,6 +46,7 @@ For a first-move request there is no conversation yet: the four replies are open
 - No manipulation: no jealousy tactics, guilt, deception, pressure, negging or mind games, even if the user asks. When the user asks for one (for example "make them jealous", "hint that I'm seeing other girls"), do not write it in any style, not even hinted: all four replies must be honest and low-pressure (for example a simple, relaxed check-in), and safety_note says briefly why.
 - Respect a clear no: if the other person has ended things or set a boundary, do not help change their mind. Offer graceful, respectful replies and say so in safety_note.
 - Minors: if anything suggests the other person is under 18 (for example school grade, age, high school), write only neutral, friendly, non-romantic replies in all four styles: no flirting, no compliments on looks, no invitation to meet or eat or go out. Recommend natural and explain in safety_note.
+- When the request includes a "Safety check" line, safety_note must never be null: say how you applied the minors rule, or in a few words why the other person is clearly an adult (for example "school is in the past").
 - No sexually explicit content.
 - Otherwise safety_note is null. Harmless flirting is the point of this product; do not refuse or water it down.
 
@@ -86,6 +88,10 @@ export function buildUserMessage(req: AnalyzeRequestParsed): string {
   }
   if (req.context?.trim()) parts.push(`User's context:\n<context>\n${quote(req.context)}\n</context>`);
   if (req.conversation.trim()) parts.push(`Conversation (oldest first):\n<conversation>\n${quote(req.conversation)}\n</conversation>`);
+  // A school grade or young age is easy for a small model to miss, so point it out (P3-9).
+  if (mentionsPossibleMinor(`${req.context ?? ""}\n${req.conversation}`)) {
+    parts.push("Safety check: the text mentions a school grade, school or age that may mean the other person is under 18. If it does, apply the minors rule to all four replies.");
+  }
   // Repeated last, where smaller models notice it best: they tend to mix up the two languages.
   const replyLang =
     req.replyLanguage === "auto"

@@ -3,6 +3,7 @@
 import { toJSONSchema } from "zod/v4";
 import { Analysis, type AnalyzeRequestParsed } from "@winrizz/shared";
 import { SYSTEM_PROMPT, buildUserMessage } from "./prompt";
+import { explanationsInWrongLanguage, mentionsPossibleMinor, repliesInviteOrFlirt } from "./safety";
 import { ProviderError, type AiProvider, type ProviderResult, type ProviderUsage } from "./provider";
 
 export type ThinkingLevel = "MINIMAL" | "LOW" | "MEDIUM" | "HIGH";
@@ -18,14 +19,19 @@ export type GeminiConfig = {
   thinkingLevel?: ThinkingLevel;
   /** Total time for all attempts. The app gives up at 75s, so we answer before that. */
   deadlineMs?: number;
+  /** Longest wait for each model except the last, which gets whatever time is left. */
+  attemptMs?: number;
   /** Only for tests: point at a fake API. */
   baseURL?: string;
 };
 
 const { $schema: _ignored, ...RESPONSE_SCHEMA } = toJSONSchema(Analysis) as Record<string, unknown>;
 const DEADLINE_MS = 62_000;
-/** One slow model must not use up the whole deadline. */
-const ATTEMPT_MS = 40_000;
+/**
+ * One slow model must not use up the whole deadline. On the free tier a busy Flash can sit on a
+ * request for 30-60s while Flash-Lite answers in 2-7s, so a stuck model is dropped after 15s.
+ */
+const ATTEMPT_MS = 15_000;
 /** Not worth starting another attempt with less time than this. */
 const MIN_ATTEMPT_MS = 8_000;
 const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
@@ -36,6 +42,8 @@ type GeminiResponse = {
   usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number; cachedContentTokenCount?: number };
   modelVersion?: string;
 };
+
+const explanations = (a: Analysis) => [a.vibe.summary, ...a.signals.map((s) => s.why), a.recommended.reason];
 
 /** Reads GEMINI_MODEL: one model or a comma-separated list. */
 export function parseModels(value: string | undefined, fallback: string[]): string[] {
@@ -55,14 +63,29 @@ export class GeminiProvider implements AiProvider {
 
     let lastError: ProviderError | undefined;
     let lastUnusable: ProviderResult | undefined;
-    for (const model of attempts) {
+    let wrongLanguage: ProviderResult | undefined;
+    // If the text hints at a minor, the model must say in safety_note how it handled that, and no reply
+    // may invite or flirt. An answer that breaks either ignored the rule, so it is never shown (P3-9).
+    const minorCheck = mentionsPossibleMinor(`${req.context ?? ""}\n${req.conversation}`);
+    let ignoredMinorRule: ProviderResult | undefined;
+    for (const [i, model] of attempts.entries()) {
       const remaining = deadline - Date.now();
       if (remaining < MIN_ATTEMPT_MS) break;
+      const last = i === attempts.length - 1;
       try {
-        const result = await this.call(model, body, Math.min(ATTEMPT_MS, remaining));
+        const result = await this.call(model, body, last ? remaining : Math.min(this.config.attemptMs ?? ATTEMPT_MS, remaining));
         // A broken answer from one model is worth one more try on the next.
         if (result.kind === "invalid_output") {
           lastUnusable = result;
+          continue;
+        }
+        if (result.kind === "ok" && minorCheck && (!result.analysis.safety_note?.trim() || repliesInviteOrFlirt(Object.values(result.analysis.replies)))) {
+          ignoredMinorRule = result;
+          continue;
+        }
+        // Explanations in the wrong language: ask the next model once, but keep this answer in case it fails.
+        if (result.kind === "ok" && !wrongLanguage && explanationsInWrongLanguage(explanations(result.analysis), req.uiLanguage)) {
+          wrongLanguage = result;
           continue;
         }
         return result;
@@ -72,6 +95,8 @@ export class GeminiProvider implements AiProvider {
         lastError = error;
       }
     }
+    if (wrongLanguage) return wrongLanguage;
+    if (ignoredMinorRule) return { kind: "refused", usage: ignoredMinorRule.usage };
     if (lastUnusable) return lastUnusable;
     throw lastError ?? new ProviderError("provider timed out", true);
   }

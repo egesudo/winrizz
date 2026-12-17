@@ -40,22 +40,23 @@ export const Analysis = z.object({
   language: z.enum(["tr", "en", "mixed"]).describe("Language of the other person's latest messages."),
   speakers: z.object({
     uncertain: z.boolean().describe("True if it is unclear which lines were sent by the user."),
-    note: z.string().describe("One short sentence about how speakers were identified, or an empty string."),
+    note: z.string().describe("In the UI language: one short sentence about how speakers were identified, or an empty string."),
   }),
   vibe: z.object({
     labels: z.array(z.enum(VIBE_LABELS)).describe("One or two labels."),
-    summary: z.string().describe("One short sentence."),
+    summary: z.string().describe("In the UI language: one short sentence."),
   }),
   signals: z
     .array(
       z.object({
         kind: z.enum(["positive", "ambiguous", "negative"]),
         quote: z.string().describe("The exact words from the conversation, or an empty string for a general observation."),
-        why: z.string().describe("One short sentence."),
+        why: z.string().describe("In the UI language: one short sentence."),
       }),
     )
     .describe("Up to four signals. Empty for first-move requests."),
   replies: z.object({
+    // Replies follow the other person's language (or the reply-language option), not the UI language.
     smooth: z.string(),
     funny: z.string(),
     bold: z.string(),
@@ -63,9 +64,9 @@ export const Analysis = z.object({
   }),
   recommended: z.object({
     style: ReplyStyle,
-    reason: z.string().describe("One short sentence."),
+    reason: z.string().describe("In the UI language: one short sentence."),
   }),
-  safety_note: z.string().nullable().describe("Short note when a safety rule changed the output; otherwise null."),
+  safety_note: z.string().nullable().describe("In the UI language: short note when a safety rule changed the output; otherwise null."),
 });
 export type Analysis = z.infer<typeof Analysis>;
 

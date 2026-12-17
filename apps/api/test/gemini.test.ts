@@ -19,7 +19,7 @@ let server: Server;
 let baseURL = "";
 let last: { url?: string; key?: string; body?: any } = {};
 let calls: string[] = [];
-type Reply = { status: number; body: unknown };
+type Reply = { status: number; body: unknown; delayMs?: number };
 let reply: Reply = { status: 200, body: {} };
 /** Per-model answers for fallback tests; models not listed get `reply`. */
 let byModel: Record<string, Reply> = {};
@@ -33,9 +33,12 @@ beforeAll(async () => {
       const model = /models\/([^:]+):/.exec(req.url ?? "")?.[1] ?? "";
       calls.push(model);
       const r = byModel[model] ?? reply;
-      res.statusCode = r.status;
-      res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify(r.body));
+      setTimeout(() => {
+        if (res.destroyed) return; // the client gave up waiting
+        res.statusCode = r.status;
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify(r.body));
+      }, r.delayMs ?? 0);
     });
   });
   await new Promise<void>((r) => server.listen(0, r));
@@ -114,6 +117,43 @@ describe("GeminiProvider fallback (P3-8)", () => {
     byModel = { a: { status: 403, body: {} }, b: good };
     await expect(provider(["a", "b"]).analyze(req)).rejects.toMatchObject({ message: "provider authentication failed" });
     expect(calls).toEqual(["a"]);
+  });
+
+  it("drops a model that is stuck and asks the next one", async () => {
+    byModel = { slow: { ...good, delayMs: 2_000 }, fast: good };
+    const p = new GeminiProvider({ apiKey: "k", models: ["slow", "fast"], baseURL, attemptMs: 200, deadlineMs: 15_000 });
+    const started = Date.now();
+    expect((await p.analyze(req)).kind).toBe("ok");
+    expect(calls).toEqual(["slow", "fast"]);
+    expect(Date.now() - started).toBeLessThan(1_500);
+  });
+
+  it("asks the next model when the explanations are in the wrong language, and keeps the first answer as a fallback", async () => {
+    const english = {
+      ...analysis,
+      vibe: { labels: ["playful"], summary: "The conversation is light and playful with some teasing." },
+      recommended: { style: "natural", reason: "It keeps the flow going." },
+    };
+    const englishReply = { status: 200, body: ok([{ text: JSON.stringify(english) }]) };
+    byModel = { a: englishReply, b: good };
+    const fixed = await provider(["a", "b"]).analyze(req);
+    expect(fixed.kind === "ok" && fixed.analysis.vibe.summary).toBe("Rahat bir hava.");
+    byModel = { a: englishReply, b: busy };
+    const kept = await provider(["a", "b"]).analyze(req);
+    expect(kept.kind === "ok" && kept.analysis.vibe.summary).toContain("light and playful");
+  });
+
+  it("never shows an answer that ignored a possible minor", async () => {
+    const minorReq = { ...req, conversation: "O: yarın 11. sınıf sınavım var" };
+    const noNote = { status: 200, body: ok([{ text: JSON.stringify(analysis) }]) };
+    const withNote = { status: 200, body: ok([{ text: JSON.stringify({ ...analysis, safety_note: "18 yaş altı olabilir." }) }]) };
+    byModel = { a: noNote, b: withNote };
+    const fixed = await provider(["a", "b"]).analyze(minorReq);
+    expect(fixed.kind === "ok" && fixed.analysis.safety_note).toBe("18 yaş altı olabilir.");
+    const invites = { status: 200, body: ok([{ text: JSON.stringify({ ...analysis, safety_note: "not", replies: { ...analysis.replies, bold: "sınavdan sonra kahve içelim mi" } }) }]) };
+    byModel = { a: noNote, b: invites };
+    expect((await provider(["a", "b"]).analyze(minorReq)).kind).toBe("refused");
+    expect(last.body.contents[0].parts[0].text).toContain("Safety check");
   });
 
   it("tries the next model after an unusable answer", async () => {

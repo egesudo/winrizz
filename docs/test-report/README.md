@@ -1,17 +1,18 @@
-# Gemini test raporu (17 Aralık 2026)
+# Gemini test raporu (17 Aralık 2026, gece + sabah)
 
 20 test konuşması Gemini'de çalıştırıldı, cevaplar tek tek okundu, sorunlar düzeltildi ve tekrar test edildi. Kararın kaydı: `phase1/decision-log.md` → P3-8.
 
 ## Özet
 
-| | Önce | Sonra |
-|---|---|---|
-| Cevap alan test | **5 / 20** | **20 / 20** |
-| Cevap süresi | 11–87 sn | 1–7 sn |
-| Model yoğunsa | Hata ("Bir şeyler ters gitti") | Sıradaki modele geçer |
-| Kıskandırma isteği | — (test edilemedi) | Reddedildi, dürüst alternatifler ✅ |
-| 18 yaş altı işareti | — | Romantik/davet yok ✅ |
-| Dil | İngilizce sohbete Türkçe cevap çıkabiliyordu | Cevap karşı tarafın dilinde, açıklama arayüz dilinde ✅ |
+| | Gece (ilk sürüm) | Sabah, Flash önde | Sabah, son sürüm |
+|---|---|---|---|
+| Cevap alan test | 5 / 20 | 11 / 20 | **19 / 20** (kalan 1 tekrar denemede geçti) |
+| Cevap süresi | 11–87 sn | 35–62 sn | **1,5–10 sn** |
+| Kıskandırma isteği | — | — | Reddedildi, dürüst alternatifler ✅ |
+| 18 yaş altı işareti | — | — | Romantik cevap veya davet yok ✅ (tüm denemeler) |
+| Açıklama dili | Karışabiliyordu | Karışabiliyordu | Arayüz dilinde ✅ |
+
+**Sabah neden ikinci bir düzeltme gerekti?** Gece ana Flash modellerin günlük kotası dolduğu için testler Lite modellerle yapılmıştı. Sabah kota sıfırlanınca Flash'ın asıl sorunu ortaya çıktı: ücretsiz planda en kısa istekte bile 31–55 saniye sürüyor. Bu yüzden sıra değişti: önce hızlı Flash-Lite, Flash yedekte (P3-9).
 
 ## Ne buldum
 
@@ -29,7 +30,7 @@
 
 ## Ne değişti
 
-- **Yedek model zinciri:** Bir model yoğunsa, kotası dolmuşsa ya da bozuk cevap verdiyse sıradaki deneniyor. Sıra: Flash → 3.5 Flash → Flash-Lite → 3.1 Flash-Lite.
+- **Yedek model zinciri:** Bir model yoğunsa, kotası dolmuşsa, 15 saniyede cevap vermediyse ya da bozuk cevap verdiyse sıradaki deneniyor. Sıra: Flash-Lite → 3.1 Flash-Lite → Flash → 3.5 Flash.
 - **Düşük düşünme seviyesi:** Cevaplar artık 2–7 saniyede geliyor.
 - **Tek zaman sınırı:** Tüm denemeler 62 saniyeye sığıyor. Uygulama 75 saniyede vazgeçmeden önce mutlaka bir cevap dönüyor.
 - **Talimat iyileştirmeleri:**
@@ -45,7 +46,11 @@
   - Yoğunlukta "Yapay zekâ şu an çok yoğun, bir dakika sonra tekrar dene" yazıyor. Eskiden "Biraz hızlı gittin" yazıyordu ve kullanıcıyı suçluyordu.
   - Uzun beklemede yükleme mesajı değişiyor.
   - `[doldurulacak]` yerler renkli gösteriliyor ve altında ipucu çıkıyor.
-- **Testler:** 24 otomatik test geçiyor (yedek zincir, temizlik ve hata eşlemesi dahil).
+- **Sabah eklenen güvenlik kontrolleri (P3-9):**
+  - Metinde sınıf, okul ya da 18 altı yaş geçerse sunucu modeli uyarıyor.
+  - Model bunu nasıl ele aldığını yazmazsa ya da cevaplarda buluşma veya flört varsa cevap gösterilmiyor, sıradaki model deneniyor. Hiçbiri uymazsa uygulama "yardımcı olamıyorum" diyor.
+  - Açıklamalar yanlış dilde gelirse bir sonraki model bir kez deneniyor.
+- **Testler:** 32 otomatik test geçiyor (yedek zincir, temizlik, güvenlik ve dil kontrolleri, hata eşlemesi dahil).
 
 ## Ekran görüntüleri
 
@@ -71,6 +76,6 @@
 
 ## Bilinen sınırlar
 
-- Testlerin bir kısmı, ana modelin günlük kotası dolduğu için en zayıf modelde (Lite) yapıldı. Ana Flash modeli genelde daha iyi Türkçe yazıyor.
+- Cevapları artık çoğunlukla Lite modeller veriyor. Hızlılar ve güvenlik testlerini geçiyorlar, ama Flash kadar zengin yazmıyorlar. Ücretli planda Flash hızlanırsa sıra tekrar değiştirilebilir (`GEMINI_MODEL`).
 - Lite model nadiren yazım hatası yapabiliyor ("karşılıklımuz" gibi).
 - Canlı Vercel sitesi bu ortamdan açılamıyor. Kontrolü yerel bir Vercel kopyasıyla yaptım.
