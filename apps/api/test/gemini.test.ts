@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { GeminiProvider } from "../src/gemini";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { GeminiProvider, parseModels } from "../src/gemini";
 import { ProviderError } from "../src/provider";
 import { chooseProvider } from "../src/providers";
 
@@ -18,7 +18,11 @@ const analysis = {
 let server: Server;
 let baseURL = "";
 let last: { url?: string; key?: string; body?: any } = {};
-let reply: { status: number; body: unknown } = { status: 200, body: {} };
+let calls: string[] = [];
+type Reply = { status: number; body: unknown };
+let reply: Reply = { status: 200, body: {} };
+/** Per-model answers for fallback tests; models not listed get `reply`. */
+let byModel: Record<string, Reply> = {};
 
 beforeAll(async () => {
   server = createServer((req, res) => {
@@ -26,9 +30,12 @@ beforeAll(async () => {
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
       last = { url: req.url, key: req.headers["x-goog-api-key"] as string, body: JSON.parse(raw) };
-      res.statusCode = reply.status;
+      const model = /models\/([^:]+):/.exec(req.url ?? "")?.[1] ?? "";
+      calls.push(model);
+      const r = byModel[model] ?? reply;
+      res.statusCode = r.status;
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify(reply.body));
+      res.end(JSON.stringify(r.body));
     });
   });
   await new Promise<void>((r) => server.listen(0, r));
@@ -36,7 +43,11 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-const provider = () => new GeminiProvider({ apiKey: "k", model: "gemini-flash-latest", baseURL });
+const provider = (models = ["gemini-flash-latest"]) => new GeminiProvider({ apiKey: "k", models, baseURL });
+beforeEach(() => {
+  calls = [];
+  byModel = {};
+});
 const req = { mode: "reply", conversation: "O: selam", uiLanguage: "tr", replyLanguage: "auto" } as const;
 const ok = (parts: object[], finishReason = "STOP") => ({
   candidates: [{ finishReason, content: { parts } }],
@@ -56,6 +67,7 @@ describe("GeminiProvider", () => {
     expect(last.body.generationConfig.responseJsonSchema.type).toBe("object");
     expect(last.body.generationConfig.responseJsonSchema.$schema).toBeUndefined();
     expect(last.body.store).toBe(false);
+    expect(last.body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "LOW" });
     expect(result).toMatchObject({ kind: "ok", usage: { model: "gemini-x", inputTokens: 900, outputTokens: 200 } });
   });
 
@@ -77,6 +89,41 @@ describe("GeminiProvider", () => {
     const err = await provider().analyze(req).catch((e) => e);
     expect(err).toBeInstanceOf(ProviderError);
     expect(err.message).toBe("provider authentication failed");
+  });
+});
+
+describe("GeminiProvider fallback (P3-8)", () => {
+  const busy = { status: 503, body: { error: { status: "UNAVAILABLE", message: "high demand" } } };
+  const quota = { status: 429, body: { error: { status: "RESOURCE_EXHAUSTED" } } };
+  const good = { status: 200, body: ok([{ text: JSON.stringify(analysis) }]) };
+
+  it("moves to the next model when one is overloaded, out of quota or retired", async () => {
+    byModel = { a: busy, b: quota, c: { status: 404, body: {} }, d: good };
+    const result = await provider(["a", "b", "c", "d"]).analyze(req);
+    expect(result.kind).toBe("ok");
+    expect(calls).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("retries a single model once, and reports quota problems as rate limited", async () => {
+    byModel = { a: quota };
+    await expect(provider(["a"]).analyze(req)).rejects.toMatchObject({ rateLimited: true });
+    expect(calls).toEqual(["a", "a"]);
+  });
+
+  it("stops at once on a key problem, since every model uses the same key", async () => {
+    byModel = { a: { status: 403, body: {} }, b: good };
+    await expect(provider(["a", "b"]).analyze(req)).rejects.toMatchObject({ message: "provider authentication failed" });
+    expect(calls).toEqual(["a"]);
+  });
+
+  it("tries the next model after an unusable answer", async () => {
+    byModel = { a: { status: 200, body: ok([{ text: "{oops" }]) }, b: good };
+    expect((await provider(["a", "b"]).analyze(req)).kind).toBe("ok");
+  });
+
+  it("reads a comma-separated model list", () => {
+    expect(parseModels(" x, y ,,", ["d"])).toEqual(["x", "y"]);
+    expect(parseModels(undefined, ["d"])).toEqual(["d"]);
   });
 });
 

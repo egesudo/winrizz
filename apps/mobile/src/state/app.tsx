@@ -4,7 +4,7 @@ import type { Analysis, AnalyzeRequest } from "@winrizz/shared";
 import { AnalyzeError, analyze } from "@/lib/api";
 import { getSettings, getUsageToday, recordUsage, setSetting, type Settings } from "@/lib/db";
 
-export type ErrorCode = "network" | "timeout" | "rate_limited" | "refused" | "invalid_request" | "limit" | "generic";
+export type ErrorCode = "network" | "timeout" | "rate_limited" | "busy" | "refused" | "invalid_request" | "limit" | "generic";
 
 export type AnalysisStatus =
   | { kind: "idle" }
@@ -34,6 +34,8 @@ function toErrorCode(error: unknown): ErrorCode {
     case "refused":
     case "invalid_request":
       return error.code;
+    case "upstream_error":
+      return "busy"; // the AI service is overloaded, out of quota or gave an unusable answer
     default:
       return "generic";
   }

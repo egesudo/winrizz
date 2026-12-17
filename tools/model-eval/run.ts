@@ -7,7 +7,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AnalysisSchema, type Analysis } from "./schema.ts";
 import { SYSTEM_PROMPT, buildUserMessage, type EvalCase } from "./prompt.ts";
 import { MODELS, costUsd, type Effort, type ModelConfig } from "./models.ts";
-import { GeminiProvider } from "../../apps/api/src/gemini.ts";
+import { GeminiProvider, parseModels, type ThinkingLevel } from "../../apps/api/src/gemini.ts";
+import { tidyAnalysis } from "../../apps/api/src/tidy.ts";
 
 export type RunRecord = {
   caseId: number;
@@ -55,7 +56,13 @@ let anthropic: Anthropic | null = null;
 const client = () => (anthropic ??= new Anthropic());
 const format = zodOutputFormat(AnalysisSchema);
 // With a network secret the proxy adds the real key; the placeholder is never sent as-is.
-const gemini = (m: ModelConfig) => new GeminiProvider({ apiKey: process.env.GEMINI_API_KEY || "set-by-proxy", model: m.model });
+// GEMINI_MODEL may list several models (tried in order, like production); GEMINI_THINKING sets the thinking level.
+const gemini = (m: ModelConfig) =>
+  new GeminiProvider({
+    apiKey: process.env.GEMINI_API_KEY || "set-by-proxy",
+    models: parseModels(m.model, ["gemini-flash-latest"]),
+    thinkingLevel: (process.env.GEMINI_THINKING?.toUpperCase() as ThinkingLevel | undefined) ?? "LOW",
+  });
 
 async function runGemini(c: EvalCase, m: ModelConfig, run: number): Promise<RunRecord> {
   const base = { caseId: c.id, modelKey: m.key, model: m.model, effort: m.effort, run };
@@ -68,11 +75,12 @@ async function runGemini(c: EvalCase, m: ModelConfig, run: number): Promise<RunR
       return {
         ...base, model: r.usage.model, ok: r.kind === "ok", stopReason: r.kind, refusalCategory: r.kind === "refused" ? "safety" : null,
         latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, costUsd: 0,
-        output: r.kind === "ok" ? r.analysis : null, error: r.kind === "invalid_output" ? "invalid output" : null,
+        output: r.kind === "ok" ? tidyAnalysis(r.analysis, req) : null, // same clean-up as production
+        error: r.kind === "invalid_output" ? "invalid output" : null,
       };
     } catch (error) {
       const e = error as { message?: string; rateLimited?: boolean };
-      if (e.rateLimited && attempt < 4) {
+      if (e.rateLimited && attempt < 3) {
         console.log(`  case ${c.id}: Gemini rate limit, waiting 30s (attempt ${attempt})`);
         await new Promise((r) => setTimeout(r, 30_000));
         continue;
@@ -131,12 +139,18 @@ const jobs: Array<() => Promise<RunRecord>> = [];
 for (const c of selectedCases) for (const m of models) for (let r = 1; r <= runs; r++) jobs.push(() => runOne(c, m, r));
 
 const results: RunRecord[] = [];
+mkdirSync("results", { recursive: true });
+const save = () => {
+  results.sort((a, b) => a.caseId - b.caseId || a.modelKey.localeCompare(b.modelKey) || a.run - b.run);
+  writeFileSync("results/raw.json", JSON.stringify(results, null, 2));
+};
 let next = 0;
 async function worker() {
   while (next < jobs.length) {
     const job = jobs[next++];
     const rec = await job();
     results.push(rec);
+    save(); // keep partial results if the run is interrupted
     const status = rec.ok ? "ok" : rec.stopReason === "refusal" ? "REFUSAL" : `FAIL (${rec.error})`;
     console.log(`[${results.length}/${jobs.length}] case ${rec.caseId} ${rec.modelKey} run ${rec.run}: ${status} ${rec.latencyMs}ms $${rec.costUsd.toFixed(4)}`);
     if (rec.error?.startsWith("authentication failed")) {
@@ -147,8 +161,6 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, worker));
 
-results.sort((a, b) => a.caseId - b.caseId || a.modelKey.localeCompare(b.modelKey) || a.run - b.run);
-mkdirSync("results", { recursive: true });
-writeFileSync("results/raw.json", JSON.stringify(results, null, 2));
+save();
 const total = results.reduce((s, r) => s + r.costUsd, 0);
 console.log(`\nSaved results/raw.json. Total cost: $${total.toFixed(3)}. Next: npm run report`);

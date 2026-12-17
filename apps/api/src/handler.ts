@@ -1,5 +1,6 @@
 import { AnalyzeRequest, type ApiError } from "@winrizz/shared";
 import { ProviderError, type AiProvider } from "./provider";
+import { tidyAnalysis } from "./tidy";
 
 export type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
 
@@ -68,14 +69,16 @@ export function createHandler(deps: HandlerDeps) {
         return fail("upstream_error", "the AI returned an unusable answer", 502);
       }
       log({ ...meta, status: 200, outcome: "ok" });
-      return json({ analysis: result.analysis });
+      return json({ analysis: tidyAnalysis(result.analysis, req) });
     } catch (error) {
       const retryable = error instanceof ProviderError ? error.retryable : true;
       // ProviderError messages are our own fixed strings (e.g. "provider authentication failed"), never user content.
       const reason = error instanceof ProviderError ? error.message : "unexpected";
+      // The AI service being busy or out of quota is not the user's fault: "rate_limited" is kept for
+      // our own per-user limit, and the app shows a "busy, try again in a minute" message for this one.
       if (error instanceof ProviderError && error.rateLimited) {
-        log({ route: "analyze", status: 429, outcome: "provider_rate_limited", reason, ms: Date.now() - started });
-        return fail("rate_limited", "the AI service is busy, try again shortly", 429);
+        log({ route: "analyze", status: 503, outcome: "provider_rate_limited", reason, ms: Date.now() - started });
+        return fail("upstream_error", "the AI service is busy, try again shortly", 503);
       }
       log({ route: "analyze", status: 503, outcome: "provider_error", reason, retryable, ms: Date.now() - started });
       return fail(retryable ? "upstream_error" : "internal_error", "the AI service is unavailable", 503);

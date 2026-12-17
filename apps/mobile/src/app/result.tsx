@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { REPLY_STYLES, type Analysis } from "@winrizz/shared";
 import { ReplyCard } from "@/components/reply-card";
@@ -55,6 +56,7 @@ function Result({ analysis }: { analysis: Analysis }) {
       {REPLY_STYLES.map((style) => (
         <ReplyCard key={style} style={style} text={analysis.replies[style]} recommended={analysis.recommended.style === style} />
       ))}
+      {REPLY_STYLES.some((s) => /\[[^\]]+\]/.test(analysis.replies[s])) ? <Notice icon="edit-3" text={t.result.placeholderHint} /> : null}
       <Text style={type.small}>
         <Text style={{ fontFamily: fonts.bodyBold }}>{t.result.recommended}: </Text>
         {analysis.recommended.reason}
@@ -72,18 +74,33 @@ function Result({ analysis }: { analysis: Analysis }) {
   );
 }
 
+/** The AI usually answers in a few seconds; when it is slow, say so instead of showing the same line. */
+function Loading() {
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    const slow = setTimeout(() => setStage(1), 6_000);
+    const slower = setTimeout(() => setStage(2), 20_000);
+    return () => {
+      clearTimeout(slow);
+      clearTimeout(slower);
+    };
+  }, []);
+  const text = [t.result.loading, t.result.loadingSlow, t.result.loadingSlower][stage];
+  return (
+    <View style={styles.loading} accessibilityLiveRegion="polite">
+      <ActivityIndicator size="large" color={colors.primary} />
+      <Text style={[type.subtitle, { textAlign: "center" }]}>{text}</Text>
+    </View>
+  );
+}
+
 export default function ResultScreen() {
   const { status, request, run } = useApp();
 
   return (
     <Screen footer={status.kind !== "loading" ? <Button label={t.result.again} icon="refresh-cw" variant="secondary" onPress={() => router.back()} /> : undefined}>
       <Header />
-      {status.kind === "loading" || status.kind === "idle" ? (
-        <View style={styles.loading} accessibilityLiveRegion="polite">
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={type.subtitle}>{t.result.loading}</Text>
-        </View>
-      ) : null}
+      {status.kind === "loading" || status.kind === "idle" ? <Loading /> : null}
       {status.kind === "error" ? (
         <View style={{ gap: space.md }}>
           <Notice icon="alert-circle" tone="warning" text={status.code === "limit" ? t.errors.limit : t.errors[status.code] ?? t.errors.generic} />

@@ -7,6 +7,13 @@ import { STYLE_NAMES, t } from "@/i18n";
 import { colors, fonts, radius, space } from "@/theme";
 import { Card, IconButton } from "./ui";
 
+/** Shows [placeholders] the user should fill in, in a highlighted colour. */
+function withPlaceholders(text: string) {
+  return text.split(/(\[[^\]]+\])/).map((part, i) =>
+    /^\[[^\]]+\]$/.test(part) ? <Text key={i} style={styles.placeholder}>{part}</Text> : part,
+  );
+}
+
 export function ReplyCard({ style, text, recommended }: { style: ReplyStyle; text: string; recommended: boolean }) {
   const [copied, setCopied] = useState(false);
 
@@ -34,7 +41,7 @@ export function ReplyCard({ style, text, recommended }: { style: ReplyStyle; tex
               </View>
             ) : null}
           </View>
-          <Text style={styles.text} selectable>{text}</Text>
+          <Text style={styles.text} selectable>{withPlaceholders(text)}</Text>
         </View>
         <IconButton
           icon={copied ? "check" : "copy"}
@@ -56,5 +63,6 @@ const styles = StyleSheet.create({
   badge: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
   badgeText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onAccent },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.foreground },
+  placeholder: { fontFamily: fonts.bodyBold, color: colors.primary },
   live: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });

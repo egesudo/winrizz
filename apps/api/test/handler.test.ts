@@ -78,7 +78,8 @@ describe("analyze handler", () => {
     expect(await run({ kind: "refused", usage })).toBe(422);
     expect(await run({ kind: "invalid_output", usage })).toBe(502);
     expect(await run(new ProviderError("down", true))).toBe(503);
-    expect(await run(new ProviderError("provider rate limited", true, true))).toBe(429);
+    // A busy AI service is not the user's fault, so it is not reported as their own rate limit.
+    expect(await run(new ProviderError("provider rate limited", true, true))).toBe(503);
   });
 
   it("never logs conversation content (D7a)", async () => {

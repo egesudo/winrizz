@@ -13,7 +13,7 @@ The web app and the API are published together at one address. Vercel is the mai
 ### First publish (in the browser, no terminal needed)
 1. vercel.com → **Add New… → Project** → import the `egesudo/winrizz` GitHub repository (allow Vercel access to it).
 2. Leave **Root Directory** as the repository root. Build settings come from `vercel.json` (build command `npm run build:vercel`).
-3. **Environment Variables:** add `GEMINI_API_KEY` **or** `ANTHROPIC_API_KEY` with your key (mark it Sensitive). The app uses whichever key is set (Claude if both; force one with `AI_PROVIDER=gemini` or `claude`). Optional: `GEMINI_MODEL` (default `gemini-flash-latest`), `CLAUDE_MODEL` (default `claude-opus-5-5`), `CLAUDE_EFFORT` (default `medium`).
+3. **Environment Variables:** add `GEMINI_API_KEY` **or** `ANTHROPIC_API_KEY` with your key (mark it Sensitive). The app uses whichever key is set (Claude if both; force one with `AI_PROVIDER=gemini` or `claude`). Optional: `GEMINI_MODEL` (one model or a comma-separated list tried in order; leave it unset to use the built-in list `gemini-flash-latest, gemini-3.5-flash, gemini-flash-lite-latest, gemini-3.1-flash-lite`), `GEMINI_THINKING` (default `LOW`), `CLAUDE_MODEL` (default `claude-opus-5-5`), `CLAUDE_EFFORT` (default `medium`).
 4. **Deploy.** The address looks like `https://winrizz-xxxx.vercel.app`.
 
 ### Updates
@@ -37,3 +37,9 @@ In `apps/api`: `npx wrangler login`, `npm run deploy`, then `npx wrangler secret
 ## Notes
 - The daily limit is counted in the browser (decision D3).
 - Before sharing the link publicly: privacy notice and terms page (KVKK), see the decision log.
+
+## Gemini free tier: what to expect (P3-8)
+
+- Each Gemini model allows about **20 requests a day** on the free tier, and Google's newest Flash is often overloaded. The backend therefore tries several models in order; together they give roughly 80 analyses a day for the whole app.
+- If you set `GEMINI_MODEL` to a single model in Vercel earlier, **delete it** so the built-in list is used, then redeploy.
+- For a public launch, turn on billing for the Google project (paid tier limits are far higher) or switch to Claude.

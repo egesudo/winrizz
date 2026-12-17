@@ -3,18 +3,31 @@
 import { toJSONSchema } from "zod/v4";
 import { Analysis, type AnalyzeRequestParsed } from "@winrizz/shared";
 import { SYSTEM_PROMPT, buildUserMessage } from "./prompt";
-import { ProviderError, type AiProvider, type ProviderResult } from "./provider";
+import { ProviderError, type AiProvider, type ProviderResult, type ProviderUsage } from "./provider";
+
+export type ThinkingLevel = "MINIMAL" | "LOW" | "MEDIUM" | "HIGH";
 
 export type GeminiConfig = {
   apiKey: string;
-  /** "gemini-flash-latest" follows Google's current Flash model. */
-  model: string;
+  /**
+   * Models to try in order (P3-8). Google's models are often busy and the free tier allows only a few
+   * requests per model per day, so when one is overloaded or out of quota the next one answers instead.
+   */
+  models: string[];
+  /** Less thinking answers much faster; LOW keeps quality for this task (P3-8). */
+  thinkingLevel?: ThinkingLevel;
+  /** Total time for all attempts. The app gives up at 75s, so we answer before that. */
+  deadlineMs?: number;
   /** Only for tests: point at a fake API. */
   baseURL?: string;
 };
 
 const { $schema: _ignored, ...RESPONSE_SCHEMA } = toJSONSchema(Analysis) as Record<string, unknown>;
-const TIMEOUT_MS = 60_000;
+const DEADLINE_MS = 62_000;
+/** One slow model must not use up the whole deadline. */
+const ATTEMPT_MS = 40_000;
+/** Not worth starting another attempt with less time than this. */
+const MIN_ATTEMPT_MS = 8_000;
 const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
 type GeminiResponse = {
@@ -24,51 +37,90 @@ type GeminiResponse = {
   modelVersion?: string;
 };
 
+/** Reads GEMINI_MODEL: one model or a comma-separated list. */
+export function parseModels(value: string | undefined, fallback: string[]): string[] {
+  const list = (value ?? "").split(",").map((m) => m.trim()).filter(Boolean);
+  return list.length ? list : fallback;
+}
+
 export class GeminiProvider implements AiProvider {
   constructor(private config: GeminiConfig) {}
 
   async analyze(req: AnalyzeRequestParsed): Promise<ProviderResult> {
-    const base = this.config.baseURL ?? "https://generativelanguage.googleapis.com";
-    const url = `${base}/v1beta/models/${encodeURIComponent(this.config.model)}:generateContent`;
-    const body = JSON.stringify({
+    const models = this.config.models.length ? this.config.models : ["gemini-flash-latest"];
+    // With a single model, a second try on the same model stands in for the fallback.
+    const attempts = models.length === 1 ? [models[0], models[0]] : models;
+    const deadline = Date.now() + (this.config.deadlineMs ?? DEADLINE_MS);
+    const body = this.body(req);
+
+    let lastError: ProviderError | undefined;
+    let lastUnusable: ProviderResult | undefined;
+    for (const model of attempts) {
+      const remaining = deadline - Date.now();
+      if (remaining < MIN_ATTEMPT_MS) break;
+      try {
+        const result = await this.call(model, body, Math.min(ATTEMPT_MS, remaining));
+        // A broken answer from one model is worth one more try on the next.
+        if (result.kind === "invalid_output") {
+          lastUnusable = result;
+          continue;
+        }
+        return result;
+      } catch (error) {
+        if (!(error instanceof ProviderError)) throw error;
+        if (error.message === "provider authentication failed") throw error; // same key for every model
+        lastError = error;
+      }
+    }
+    if (lastUnusable) return lastUnusable;
+    throw lastError ?? new ProviderError("provider timed out", true);
+  }
+
+  private body(req: AnalyzeRequestParsed): string {
+    return JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents: [{ role: "user", parts: [{ text: buildUserMessage(req) }] }],
-      generationConfig: { responseMimeType: "application/json", responseJsonSchema: RESPONSE_SCHEMA, maxOutputTokens: 8192 },
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseJsonSchema: RESPONSE_SCHEMA,
+        maxOutputTokens: 8192,
+        thinkingConfig: { thinkingLevel: this.config.thinkingLevel ?? "LOW" },
+      },
       // Ask Google not to log this request (D7a: minimise where conversation text is kept).
       store: false,
     });
+  }
 
-    let res: Response | undefined;
-    // One retry for temporary server errors, like the Claude client.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        res = await fetch(url, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-goog-api-key": this.config.apiKey },
-          body,
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
-      } catch {
-        if (attempt === 1) throw new ProviderError("provider unreachable", true);
-        continue;
-      }
-      if (res.status < 500) break;
+  private async call(model: string, body: string, timeoutMs: number): Promise<ProviderResult> {
+    const base = this.config.baseURL ?? "https://generativelanguage.googleapis.com";
+    const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": this.config.apiKey },
+        body,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === "TimeoutError";
+      throw new ProviderError(timedOut ? "provider timed out" : "provider unreachable", true);
     }
-    if (!res) throw new ProviderError("provider unreachable", true);
+    // 429: this model's rate limit or daily quota. 5xx: Google is overloaded ("high demand").
     if (res.status === 429) throw new ProviderError("provider rate limited", true, true);
     if (res.status === 401 || res.status === 403) throw new ProviderError("provider authentication failed", false);
     if (res.status === 400) {
       const text = await res.text();
-      const keyProblem = /API key|API_KEY/i.test(text);
-      throw new ProviderError(keyProblem ? "provider authentication failed" : "provider rejected request", false);
+      if (/API key|API_KEY/i.test(text)) throw new ProviderError("provider authentication failed", false);
+      throw new ProviderError("provider rejected request", false);
     }
     if (res.status === 404) throw new ProviderError("provider model not found", false);
     if (!res.ok) throw new ProviderError(`provider error ${res.status}`, true);
 
     const data = (await res.json().catch(() => ({}))) as GeminiResponse;
     const u = data.usageMetadata ?? {};
-    const usage = {
-      model: data.modelVersion ?? this.config.model,
+    const usage: ProviderUsage = {
+      model: data.modelVersion ?? model,
       inputTokens: u.promptTokenCount ?? 0,
       outputTokens: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0),
       cacheReadTokens: u.cachedContentTokenCount ?? 0,

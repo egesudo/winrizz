@@ -8,3 +8,4 @@ dist/
 ios/
 android/
 .vercel/
+tools/model-eval/results/
