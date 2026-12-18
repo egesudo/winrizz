@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "winrizz",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {},
     "android": {
       "adaptiveIcon": {
@@ -24,7 +24,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFF1F2",
+          "backgroundColor": "#0A0A0C",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }

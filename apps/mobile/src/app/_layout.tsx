@@ -51,7 +51,7 @@ function RootStack() {
 export default function RootLayout() {
   return (
     <AppProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <RootStack />
     </AppProvider>
   );

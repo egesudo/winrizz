@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: "center", gap: space.md, marginTop: space.xl, padding: space.xl, borderRadius: radius.md,
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, ...shadow.card,
   },
-  stage: { width: 136, height: 136, borderRadius: 68, backgroundColor: colors.muted, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  stage: { width: 136, height: 136, borderRadius: 68, backgroundColor: colors.halo, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   step: { fontFamily: fonts.headingBold, fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" },
   track: { alignSelf: "stretch", height: 12, borderRadius: radius.pill, backgroundColor: colors.muted, overflow: "hidden" },
   fill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.primary, overflow: "hidden" },

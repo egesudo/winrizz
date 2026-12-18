@@ -18,26 +18,30 @@ Token files are master-level only; `--page` overrides do not emit tokens.
 
 ### Color Palette
 
+Dark "Siyah & Bordo" palette, chosen by the user (P3-16). It replaces the earlier rose-on-white palette; the code source is `apps/mobile/src/theme/index.ts`. Older component snippets below that still show light hex values follow these roles.
+
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#E11D48` | `--color-primary` |
+| Primary (fills: buttons, progress, selected border) | `#9F1239` | `--color-primary` |
 | On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#FB7185` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#EA580C` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#FFF1F2` | `--color-background` |
-| Foreground | `#881337` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#881337` | `--color-card-foreground` |
-| Muted | `#F0ECF2` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#FECDD3` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#E11D48` | `--color-ring` |
+| Primary Text (rose text on dark) | `#F0567A` | `--color-primary-text` |
+| Primary Pressed | `#881337` | `--color-primary-pressed` |
+| Secondary (purple chips) | `#6D28D9` | `--color-secondary` |
+| On Secondary | `#FFFFFF` | `--color-on-secondary` |
+| Accent ("Önerilen" badge) | `#A78BFA` | `--color-accent` |
+| On Accent | `#0A0A0C` | `--color-on-accent` |
+| Background | `#0A0A0C` | `--color-background` |
+| Foreground | `#F5F0F2` | `--color-foreground` |
+| Card | `#16131A` | `--color-card` |
+| Muted | `#221C24` | `--color-muted` |
+| Muted Foreground | `#B8ADB4` | `--color-muted-foreground` |
+| Border | `#2E2530` | `--color-border` |
+| Destructive / Negative | `#F43F5E` | `--color-destructive` |
+| Positive | `#22C55E` | `--color-positive` |
+| Ambiguous | `#F59E0B` | `--color-ambiguous` |
+| Halo (disc behind characters) | `#FBE4EA` | `--color-halo` |
 
-**Color Notes:** Romantic rose + warm orange [Accent adjusted from #F97316]
+**Color Notes:** Near-black with bordo fills and a little purple. Never put bordo `#9F1239` as text on dark; use Primary Text. Characters keep a light halo so their dark outlines stay visible. Checked contrast: white on bordo 8:1, rose text on cards 5.5:1, placeholder 4.8:1.
 
 ### Typography
 

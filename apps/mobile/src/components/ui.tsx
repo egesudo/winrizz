@@ -56,7 +56,7 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
   const primary = variant === "primary";
   const off = !!(disabled || loading);
   // Disabled primary stays pink but keeps dark, readable text (5:1) instead of white on light pink.
-  const fg = primary ? (off ? colors.foreground : colors.onPrimary) : colors.primary;
+  const fg = primary ? (off ? colors.foreground : colors.onPrimary) : colors.primaryText;
   // Counts presses so the icon plays its move on every tap.
   const [taps, setTaps] = useState(0);
   const press = () => {
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     ...(Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as object) : null),
   },
   // Visible focus indicator replaces the browser outline.
-  inputFocused: { borderColor: colors.primary, borderWidth: 2, padding: space.md - 1 },
+  inputFocused: { borderColor: colors.primaryText, borderWidth: 2, padding: space.md - 1 },
   chip: { borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 5 },
   chipText: { fontFamily: fonts.bodyBold, fontSize: 13 },
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.sm },

@@ -1,26 +1,28 @@
-// Design tokens for direction A "Canlı & Cesur" (approved by the user).
+// Design tokens for direction A "Canlı & Cesur" (approved by the user), dark "Siyah & Bordo" palette (P3-16).
 // Source: design-system/winrizz/MASTER.md and design/directions.html. Use tokens, never raw hex in screens.
 // Heading font: Baloo 2 replaces Fredoka, whose ş/Ş glyphs render broken (Turkish market).
 export const colors = {
-  primary: "#E11D48",
+  primary: "#9F1239",
   onPrimary: "#FFFFFF",
-  primaryPressed: "#BE123C",
-  secondary: "#FB7185",
-  onSecondary: "#0F172A",
-  accent: "#EA580C",
-  onAccent: "#000000",
-  background: "#FFF1F2",
-  foreground: "#881337",
-  card: "#FFFFFF",
-  muted: "#FFE4E6",
-  mutedForeground: "#9F1239",
-  border: "#FECDD3",
-  destructive: "#DC2626",
-  positive: "#16A34A",
-  ambiguous: "#D97706",
-  negative: "#DC2626",
-  disabled: "#FDA4AF",
-  placeholder: "#BE4B6A", // 4.8:1 on white inputs
+  primaryText: "#F0567A", // rose for text on dark surfaces; bordo fills stay `primary`
+  primaryPressed: "#881337",
+  secondary: "#6D28D9",
+  onSecondary: "#FFFFFF",
+  accent: "#A78BFA",
+  onAccent: "#0A0A0C",
+  background: "#0A0A0C",
+  foreground: "#F5F0F2",
+  card: "#16131A",
+  muted: "#221C24",
+  mutedForeground: "#B8ADB4",
+  border: "#2E2530",
+  destructive: "#F43F5E",
+  positive: "#22C55E",
+  ambiguous: "#F59E0B",
+  negative: "#F43F5E",
+  disabled: "#4A1D2A",
+  placeholder: "#8A7F86", // 4.8:1 on dark inputs
+  halo: "#FBE4EA", // light disc behind the characters so their dark outlines stay visible
 } as const;
 
 export const fonts = {

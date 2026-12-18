@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   safetyText: { flex: 1, fontSize: 13, lineHeight: 18 },
   header: { flexDirection: "row", alignItems: "center", gap: space.md, marginBottom: space.sm },
   mark: { width: 32, height: 32 },
-  logo: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.primary },
+  logo: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.primaryText },
   chips: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
   signal: { flexDirection: "row", gap: space.sm, alignItems: "flex-start" },
   dot: { width: 18, height: 18, borderRadius: 9, marginTop: 2, alignItems: "center", justifyContent: "center" },

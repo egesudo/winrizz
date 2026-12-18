@@ -54,9 +54,9 @@ const styles = StyleSheet.create({
   hero: { paddingVertical: space.xxl, gap: space.sm, alignItems: "flex-start" },
   brand: { flexDirection: "row", alignItems: "center", gap: space.md },
   mark: { width: 64, height: 64 },
-  logo: { fontFamily: fonts.headingBold, fontSize: 48, color: colors.primary, letterSpacing: -1 },
+  logo: { fontFamily: fonts.headingBold, fontSize: 48, color: colors.primaryText, letterSpacing: -1 },
   tagline: { fontFamily: fonts.heading, fontSize: 20, color: colors.accent },
   check: { flexDirection: "row", gap: space.md, alignItems: "flex-start", backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.lg, minHeight: 56 },
-  box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.primary, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.primaryText, alignItems: "center", justifyContent: "center", marginTop: 1 },
   boxChecked: { backgroundColor: colors.primary },
 });

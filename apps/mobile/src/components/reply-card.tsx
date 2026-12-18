@@ -41,7 +41,7 @@ export function ReplyCard({ style, text, recommended, delay = 0 }: { style: Repl
       <View style={styles.row}>
         <View style={styles.body}>
           <View style={styles.header}>
-            <AnimatedIcon name={STYLE_ICONS[style]} motion={STYLE_MOTIONS[style]} playOnMount delay={delay + 200} size={16} color={colors.primary} />
+            <AnimatedIcon name={STYLE_ICONS[style]} motion={STYLE_MOTIONS[style]} playOnMount delay={delay + 200} size={16} color={colors.primaryText} />
             <Text style={styles.name}>{STYLE_NAMES[style]}</Text>
             {recommended ? (
               <View style={styles.badge}>
@@ -71,10 +71,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
   body: { flex: 1, gap: space.xs },
   header: { flexDirection: "row", alignItems: "center", gap: space.xs + 2, flexWrap: "wrap" },
-  name: { fontFamily: fonts.heading, fontSize: 14, color: colors.primary },
+  name: { fontFamily: fonts.heading, fontSize: 14, color: colors.primaryText },
   badge: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2, marginLeft: space.xs },
   badgeText: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.onAccent },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.foreground },
-  placeholder: { fontFamily: fonts.bodyBold, color: colors.primary },
+  placeholder: { fontFamily: fonts.bodyBold, color: colors.primaryText },
   live: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });

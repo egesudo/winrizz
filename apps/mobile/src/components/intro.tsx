@@ -58,7 +58,7 @@ export function Intro({ firstLaunch, onDone }: { firstLaunch: boolean; onDone: (
     <SafeAreaView style={styles.safe}>
       <View style={[styles.stage, { width: stage.w, height: stage.h }]}>
         {PLACES.map((p) => (
-          <Blob key={p.name} x={(p.x + p.size / 2) * stage.w} y={p.y * stage.h + p.size * stage.w * 0.55} r={p.size * stage.w * 0.5} color={colors.border} />
+          <Blob key={p.name} x={(p.x + p.size / 2) * stage.w} y={p.y * stage.h + p.size * stage.w * 0.55} r={p.size * stage.w * 0.5} color={colors.halo} />
         ))}
         <Animated.View entering={reduced ? undefined : ZoomIn.springify().damping(12)} style={[styles.logo, { top: stage.h * 0.5 - logo * 0.62, left: (stage.w - logo) / 2 }]}>
           <Image source={require("../../assets/images/logo.png")} style={{ width: logo, height: logo }} accessibilityLabel="WinRizz" />
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   logo: { position: "absolute" },
   text: { alignItems: "center", gap: space.xs, marginTop: space.sm, marginBottom: space.lg },
   character: { position: "absolute" },
-  word: { fontFamily: fonts.headingBold, fontSize: 44, lineHeight: 52, color: colors.primary, letterSpacing: -1 },
+  word: { fontFamily: fonts.headingBold, fontSize: 44, lineHeight: 52, color: colors.primaryText, letterSpacing: -1 },
   tagline: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 24, color: colors.accent, textAlign: "center", paddingHorizontal: space.lg },
   footer: { alignSelf: "stretch", paddingHorizontal: space.lg, paddingBottom: space.lg },
 });
