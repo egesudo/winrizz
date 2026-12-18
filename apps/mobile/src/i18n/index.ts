@@ -4,6 +4,7 @@ import type { ReplyStyle, UiLanguage } from "@winrizz/shared";
 
 const tr = {
   tagline: "Daha az overthinking. Daha çok rizz.",
+  intro: { start: "Başlayalım", skip: "Girişi geç" },
   tabs: { reply: "Cevapla", firstMove: "İlk Hamle", profile: "Profil" },
   onboarding: {
     title: "WinRizz'e hoş geldin",
@@ -84,6 +85,7 @@ type Strings = typeof tr;
 
 const en: Strings = {
   tagline: "Less overthinking. More rizz.",
+  intro: { start: "Let's go", skip: "Skip intro" },
   tabs: { reply: "Reply", firstMove: "First Move", profile: "Profile" },
   onboarding: {
     title: "Welcome to WinRizz",
