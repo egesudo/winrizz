@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { REPLY_STYLES, type Analysis } from "@winrizz/shared";
-import { Icon, type IconName } from "@/components/icon";
+import { AnimatedIcon } from "@/components/animated-icon";
+import type { IconName } from "@/components/icon";
 import { FadeUp } from "@/components/motion";
 import { ReplyCard } from "@/components/reply-card";
 import { RizzProgress } from "@/components/rizz-progress";
@@ -35,7 +36,7 @@ function Result({ analysis }: { analysis: Analysis }) {
   let n = 0; // stagger order, top to bottom
   return (
     <>
-      {analysis.safety_note ? <FadeUp index={n++}><Notice icon="shield" tone="warning" text={analysis.safety_note} /></FadeUp> : null}
+      {analysis.safety_note ? <FadeUp index={n++}><Notice icon="shield" tone="warning" motion="pop" text={analysis.safety_note} /></FadeUp> : null}
       {!firstMove ? (
         <FadeUp index={n++}>
           <Card>
@@ -53,7 +54,7 @@ function Result({ analysis }: { analysis: Analysis }) {
           {analysis.signals.map((s, i) => (
             <View key={i} style={styles.signal}>
               <View style={[styles.dot, { backgroundColor: SIGNAL_COLORS[s.kind] }]}>
-                <Icon name={SIGNAL_ICONS[s.kind]} size={12} strokeWidth={3} color={colors.onPrimary} />
+                <AnimatedIcon name={SIGNAL_ICONS[s.kind]} motion="popIn" playOnMount delay={350 + i * 120} size={12} strokeWidth={3} color={colors.onPrimary} />
               </View>
               <Text style={[type.body, { flex: 1, fontSize: 15 }]}>
                 {s.quote ? <Text style={{ fontFamily: fonts.bodyBold }}>"{s.quote}": </Text> : null}
@@ -66,7 +67,7 @@ function Result({ analysis }: { analysis: Analysis }) {
       <FadeUp index={n++}><SectionLabel>{firstMove ? t.result.openers : t.result.replies}</SectionLabel></FadeUp>
       {REPLY_STYLES.map((style) => (
         <FadeUp key={style} index={n++}>
-          <ReplyCard style={style} text={analysis.replies[style]} recommended={analysis.recommended.style === style} />
+          <ReplyCard style={style} text={analysis.replies[style]} recommended={analysis.recommended.style === style} delay={n * 70 + 250} />
         </FadeUp>
       ))}
       {REPLY_STYLES.some((s) => /\[[^\]]+\]/.test(analysis.replies[s])) ? <Notice icon="pen" text={t.result.placeholderHint} /> : null}
@@ -122,7 +123,7 @@ export default function ResultScreen() {
       {loading || holding ? <RizzProgress firstMove={request?.mode === "first_move"} done={holding} /> : null}
       {status.kind === "error" ? (
         <View style={{ gap: space.md }}>
-          <Notice icon="alert" tone="warning" text={status.code === "limit" ? t.errors.limit : t.errors[status.code] ?? t.errors.generic} />
+          <Notice icon="alert" tone="warning" motion="shake" text={status.code === "limit" ? t.errors.limit : t.errors[status.code] ?? t.errors.generic} />
           {status.code !== "limit" && request ? <Button label={t.result.retry} icon="retry" onPress={() => run(request)} /> : null}
         </View>
       ) : null}

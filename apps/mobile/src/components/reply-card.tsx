@@ -6,10 +6,13 @@ import Animated, { ZoomIn } from "react-native-reanimated";
 import type { ReplyStyle } from "@winrizz/shared";
 import { STYLE_NAMES, t } from "@/i18n";
 import { colors, fonts, radius, space } from "@/theme";
-import { Icon, type IconName } from "./icon";
+import { AnimatedIcon, type IconMotion } from "./animated-icon";
+import { type IconName } from "./icon";
 import { Card, IconButton } from "./ui";
 
 export const STYLE_ICONS: Record<ReplyStyle, IconName> = { smooth: "glasses", funny: "laugh", bold: "flame", natural: "leaf" };
+/** Each style's icon acts out its style once when the card appears. */
+const STYLE_MOTIONS: Record<ReplyStyle, IconMotion> = { smooth: "slideDown", funny: "shake", bold: "flicker", natural: "sway" };
 
 /** Shows [placeholders] the user should fill in, in a highlighted colour. */
 function withPlaceholders(text: string) {
@@ -18,7 +21,7 @@ function withPlaceholders(text: string) {
   );
 }
 
-export function ReplyCard({ style, text, recommended }: { style: ReplyStyle; text: string; recommended: boolean }) {
+export function ReplyCard({ style, text, recommended, delay = 0 }: { style: ReplyStyle; text: string; recommended: boolean; delay?: number }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -38,11 +41,11 @@ export function ReplyCard({ style, text, recommended }: { style: ReplyStyle; tex
       <View style={styles.row}>
         <View style={styles.body}>
           <View style={styles.header}>
-            <Icon name={STYLE_ICONS[style]} size={16} color={colors.primary} />
+            <AnimatedIcon name={STYLE_ICONS[style]} motion={STYLE_MOTIONS[style]} playOnMount delay={delay + 200} size={16} color={colors.primary} />
             <Text style={styles.name}>{STYLE_NAMES[style]}</Text>
             {recommended ? (
               <View style={styles.badge}>
-                <Icon name="crown" size={13} color={colors.onAccent} strokeWidth={2.4} />
+                <AnimatedIcon name="crown" motion="shine" playOnMount delay={delay + 650} size={13} color={colors.onAccent} strokeWidth={2.4} />
                 <Text style={styles.badgeText}>{t.result.recommended}</Text>
               </View>
             ) : null}

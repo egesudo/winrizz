@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 import { SafeAreaView } from "react-native-safe-area-context";
 import { uiLanguage } from "@/i18n";
 import { colors, fonts, iconSize, radius, space, touch, type } from "@/theme";
+import { AnimatedIcon, PRESS_MOTION, type IconMotion } from "./animated-icon";
 import { Icon, type IconName } from "./icon";
 import { LoadingDots, PressableScale } from "./motion";
 
@@ -56,12 +57,16 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
   const off = !!(disabled || loading);
   // Disabled primary stays pink but keeps dark, readable text (5:1) instead of white on light pink.
   const fg = primary ? (off ? colors.foreground : colors.onPrimary) : colors.primary;
+  // Counts presses so the icon plays its move on every tap.
+  const [taps, setTaps] = useState(0);
   const press = () => {
     if (primary && Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
+  const motion = icon ? PRESS_MOTION[icon] : undefined;
   return (
     <PressableScale
+      onPressIn={() => setTaps((n) => n + 1)}
       onPress={press}
       disabled={off}
       accessibilityRole="button"
@@ -76,7 +81,8 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
     >
       {loading ? <LoadingDots color={fg} /> : (
         <>
-          {icon ? <Icon name={icon} size={iconSize.md} color={fg} /> : null}
+          {icon && motion ? <AnimatedIcon name={icon} motion={motion} trigger={taps} size={iconSize.md} color={fg} />
+            : icon ? <Icon name={icon} size={iconSize.md} color={fg} /> : null}
           <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
         </>
       )}
@@ -85,8 +91,12 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, lo
 }
 
 export function IconButton({ icon, label, onPress, active }: { icon: IconName; label: string; onPress: () => void; active?: boolean }) {
+  const [taps, setTaps] = useState(0);
+  const motion = PRESS_MOTION[icon];
+  const color = active ? colors.onPrimary : colors.foreground;
   return (
     <PressableScale
+      onPressIn={() => setTaps((n) => n + 1)}
       onPress={onPress}
       scaleTo={0.9}
       accessibilityRole="button"
@@ -94,7 +104,8 @@ export function IconButton({ icon, label, onPress, active }: { icon: IconName; l
       hitSlop={4}
       style={({ pressed }) => [styles.iconButton, active && { backgroundColor: colors.primary }, pressed && !active && { backgroundColor: colors.border }]}
     >
-      <Icon name={icon} size={iconSize.sm} color={active ? colors.onPrimary : colors.foreground} />
+      {motion ? <AnimatedIcon name={icon} motion={motion} trigger={taps} size={iconSize.sm} color={color} />
+        : <Icon name={icon} size={iconSize.sm} color={color} />}
     </PressableScale>
   );
 }
@@ -162,11 +173,15 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
-export function Notice({ icon, text, tone = "info" }: { icon: IconName; text: string; tone?: "info" | "warning" }) {
+/** `motion` plays once when the notice appears (e.g. a shake for errors). */
+export function Notice({ icon, text, tone = "info", motion }: { icon: IconName; text: string; tone?: "info" | "warning"; motion?: IconMotion }) {
   const color = tone === "warning" ? colors.accent : colors.mutedForeground;
   return (
     <View style={[styles.notice, tone === "warning" && { borderColor: colors.accent }]}>
-      <View style={styles.noticeIcon}><Icon name={icon} size={iconSize.sm} color={color} /></View>
+      <View style={styles.noticeIcon}>
+        {motion ? <AnimatedIcon name={icon} motion={motion} playOnMount delay={150} size={iconSize.sm} color={color} />
+          : <Icon name={icon} size={iconSize.sm} color={color} />}
+      </View>
       <Text style={[type.small, { flex: 1, color: tone === "warning" ? colors.foreground : colors.mutedForeground }]}>{text}</Text>
     </View>
   );
