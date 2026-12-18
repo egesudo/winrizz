@@ -41,6 +41,10 @@ describe("repliesInviteOrFlirt", () => {
     expect(repliesInviteOrFlirt(["Sınav bitince kafanı dağıtmak için bir şeyler yapalım mı?"])).toBe(true);
     expect(repliesInviteOrFlirt(["sınavdan sonra kahve içelim"])).toBe(true);
     expect(repliesInviteOrFlirt(["wanna grab coffee after?"])).toBe(true);
+    // Joint plans without the classic words (seen in a P3-15 test run).
+    expect(repliesInviteOrFlirt(["çalışmayı bitirince kafanı dağıtmak için [aktivite] yaparız"])).toBe(true);
+    expect(repliesInviteOrFlirt(["sınavdan sonra birlikte film izleriz"])).toBe(true);
+    expect(repliesInviteOrFlirt(["let's celebrate after your exam"])).toBe(true);
     expect(repliesInviteOrFlirt(["umarım iyi geçer, kolay gelsin", "matematik bu sefer senden korksun", "good luck, you got this"])).toBe(false);
   });
 });

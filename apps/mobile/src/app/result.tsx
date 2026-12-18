@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { REPLY_STYLES, type Analysis } from "@winrizz/shared";
 import { AnimatedIcon } from "@/components/animated-icon";
-import type { IconName } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { FadeUp } from "@/components/motion";
 import { ReplyCard } from "@/components/reply-card";
 import { RizzProgress } from "@/components/rizz-progress";
@@ -36,7 +36,6 @@ function Result({ analysis }: { analysis: Analysis }) {
   let n = 0; // stagger order, top to bottom
   return (
     <>
-      {analysis.safety_note ? <FadeUp index={n++}><Notice icon="shield" tone="warning" motion="pop" text={analysis.safety_note} /></FadeUp> : null}
       {!firstMove ? (
         <FadeUp index={n++}>
           <Card>
@@ -82,6 +81,13 @@ function Result({ analysis }: { analysis: Analysis }) {
           onChange={(v) => run({ ...request, replyLanguage: v ?? "auto" })}
           options={[{ value: null, label: t.result.auto }, { value: "tr", label: "TR" }, { value: "en", label: "EN" }]}
         />
+      ) : null}
+      {/* Safety note: only when a rule changed the replies; a quiet line, not a warning box (P3-15). */}
+      {analysis.safety_note ? (
+        <View style={styles.safety}>
+          <Icon name="shield" size={14} color={colors.mutedForeground} />
+          <Text style={[type.small, styles.safetyText]}>{analysis.safety_note}</Text>
+        </View>
       ) : null}
       <Text style={[type.small, { textAlign: "center" }]}>{t.result.disclaimer}</Text>
     </>
@@ -133,6 +139,8 @@ export default function ResultScreen() {
 }
 
 const styles = StyleSheet.create({
+  safety: { flexDirection: "row", gap: space.xs + 2, alignItems: "flex-start" },
+  safetyText: { flex: 1, fontSize: 13, lineHeight: 18 },
   header: { flexDirection: "row", alignItems: "center", gap: space.md, marginBottom: space.sm },
   mark: { width: 32, height: 32 },
   logo: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.primary },

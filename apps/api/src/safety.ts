@@ -33,8 +33,10 @@ export function explanationsInWrongLanguage(texts: string[], uiLanguage: "tr" | 
 
 /** Words that turn a reply into an invitation or flirting (only checked when a minor may be involved). */
 const INVITE_OR_FLIRT = [
-  /(buluş|kahve|içelim|içmeye|yemeğe|yiyelim|çıkalım|gidelim|görüşelim|yapalım mı|randevu|sevgili|tatlısın|güzelsin|yakışıklı|öpücük)/i,
-  /\b(meet|meetup|hang ?out|grab|drinks?|coffee|date|go out|cute|hot|kiss|babe)\b/i,
+  /(buluş|kahve|içelim|içmeye|yemeğe|yiyelim|çıkalım|çıkarız|gidelim|gideriz|görüşelim|görüşürüz|yapalım|yaparız|takılalım|takılırız|izleyelim|izleriz|birlikte|beraber|ikimiz|randevu|sevgili|tatlısın|güzelsin|yakışıklı|öpücük)/i,
+  /\b(meet|meetup|hang ?out|grab|drinks?|coffee|date|go out|together|let's|lets|we could|cute|hot|kiss|babe)\b/i,
+  // A placeholder for a joint plan ("[aktivite] yaparız", "[place]") is an invitation too.
+  /\[(aktivite|mekan|yer|activity|place|plan)/i,
   /[😘😍❤💕😏🥰]/u,
 ];
 
