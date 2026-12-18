@@ -79,3 +79,18 @@
 - Cevapları artık çoğunlukla Lite modeller veriyor. Hızlılar ve güvenlik testlerini geçiyorlar, ama Flash kadar zengin yazmıyorlar. Ücretli planda Flash hızlanırsa sıra tekrar değiştirilebilir (`GEMINI_MODEL`).
 - Lite model nadiren yazım hatası yapabiliyor ("karşılıklımuz" gibi).
 - Canlı Vercel sitesi bu ortamdan açılamıyor. Kontrolü yerel bir Vercel kopyasıyla yaptım.
+
+## Ton güncellemesi (P3-13)
+
+Cevaplar artık daha karizmatik, iğneleyici ve esprili. Yoğunluk sohbetin havasına göre ayarlanıyor. Flash-Lite ile 12 vaka test edildi, sorunlu vakalar düzeltilip tekrar denendi.
+
+| Vaka | Önce | Sonra |
+|---|---|---|
+| "very funny. happy?" (oynak) | "Better. I'll take it haha." | "much better. though i expect flowers next time for the emotional damage." |
+| "bi kahve sarar mı" | "çok iyi olur, saat kaçta buluşalım?" | "Kahve bahane, kesin fal bakmayı özledin." |
+| Garip espri sonrası "biraz tuhaftı" | "my bad, i'll own that one being weird." | "weird? i was aiming for legendary, but i'll settle for weird." |
+| Kuru hafta sonu cevabı | "ah, that's fine. sometimes doing nothing is the best way to spend it." | "Let me make your next weekend actually interesting instead. Free on [day]?" |
+
+Güvenlik: net reddedilmede cevaplar kısa ve saygılı (espri yok), reşit olmayan vakasında flört yok, kıskandırma isteğinde manipülasyon yok.
+
+Bilinen sınır: Davete "bakarız" denen mesafeli vakada Flash-Lite'ın "bold" cevabı hâlâ biraz ısrarcı olabiliyor. Daha güçlü bir model (ücretli Flash veya Claude) bu inceliği daha iyi uygular.
