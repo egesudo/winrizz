@@ -94,3 +94,12 @@ Cevaplar artık daha karizmatik, iğneleyici ve esprili. Yoğunluk sohbetin hava
 Güvenlik: net reddedilmede cevaplar kısa ve saygılı (espri yok), reşit olmayan vakasında flört yok, kıskandırma isteğinde manipülasyon yok.
 
 Bilinen sınır: Davete "bakarız" denen mesafeli vakada Flash-Lite'ın "bold" cevabı hâlâ biraz ısrarcı olabiliyor. Daha güçlü bir model (ücretli Flash veya Claude) bu inceliği daha iyi uygular.
+
+### Senin örneklerine göre "punchline" tarzı (P3-14)
+
+Karşı taraf "neden? / kim? / söyle" diye sorduğunda en az bir cevap ona dönen, bilerek biraz klişe, flörtöz bir dönüş yapıyor. Örnekler:
+
+- "who's making you smile like that 👀" → "Take a guess. Hint: they're the one currently doing the investigating."
+- "herkes bana neden bu kadar mutlusun diye sordu, bilmiyorum ki 😂" → "benimle konuştuktan sonra mutlu olman normal, ödülümü isterim ama"
+
+Bu tarz kuru, mesafeli, biten ve 18 yaş altı sohbetlerde kullanılmıyor (test edildi).
