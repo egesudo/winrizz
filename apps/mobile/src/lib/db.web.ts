@@ -41,7 +41,7 @@ export async function listHistory(): Promise<HistoryItem[]> {
 export async function deleteHistory(_id: number): Promise<void> {}
 export async function clearHistory(): Promise<void> {}
 
-export const FREE_DAILY_LIMIT = 3;
+export const FREE_DAILY_LIMIT = 5; // P3-17
 export function localDay(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

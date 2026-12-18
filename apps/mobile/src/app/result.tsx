@@ -78,7 +78,7 @@ function Result({ analysis }: { analysis: Analysis }) {
         <Segmented
           label={t.result.replyLanguage}
           value={replyLanguage === "auto" ? null : replyLanguage}
-          onChange={(v) => run({ ...request, replyLanguage: v ?? "auto" })}
+          onChange={(v) => run({ ...request, replyLanguage: v ?? "auto" }, { languageSwitch: true })}
           options={[{ value: null, label: t.result.auto }, { value: "tr", label: "TR" }, { value: "en", label: "EN" }]}
         />
       ) : null}
@@ -130,7 +130,7 @@ export default function ResultScreen() {
       {status.kind === "error" ? (
         <View style={{ gap: space.md }}>
           <Notice icon="alert" tone="warning" motion="shake" text={status.code === "limit" ? t.errors.limit : t.errors[status.code] ?? t.errors.generic} />
-          {status.code !== "limit" && request ? <Button label={t.result.retry} icon="retry" onPress={() => run(request)} /> : null}
+          {status.code !== "limit" && request ? <Button label={t.result.retry} icon="retry" onPress={() => run(request, { languageSwitch: true })} /> : null}
         </View>
       ) : null}
       {status.kind === "done" && !holding ? <Result analysis={status.analysis} /> : null}

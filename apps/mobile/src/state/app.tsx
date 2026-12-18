@@ -20,10 +20,17 @@ type AppContextValue = {
   usage: Usage | null;
   request: AnalyzeRequest | null;
   status: AnalysisStatus;
-  run: (req: AnalyzeRequest) => Promise<void>;
+  /** languageSwitch: the result screen's TR/EN switch (or its retry); free for an already counted conversation. */
+  run: (req: AnalyzeRequest, options?: { languageSwitch?: boolean }) => Promise<void>;
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
+
+/** The same conversation and settings, ignoring the reply language (P3-17). */
+function baseKey(req: AnalyzeRequest): string {
+  const { replyLanguage: _ignored, ...rest } = req;
+  return JSON.stringify(rest);
+}
 
 function toErrorCode(error: unknown): ErrorCode {
   if (!(error instanceof AnalyzeError)) return "generic";
@@ -47,6 +54,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<AnalyzeRequest | null>(null);
   const [status, setStatus] = useState<AnalysisStatus>({ kind: "idle" });
   const inFlight = useRef<AbortController | null>(null);
+  // P3-17: switching TR/EN on a result re-asks the AI for the same conversation. That is free: only the
+  // first successful analysis of a conversation uses a daily credit. Each language's answer is kept, so
+  // switching back costs no AI call either (at most one extra call per language).
+  const counted = useRef<{ base: string; answers: Map<string, Analysis> } | null>(null);
 
   useEffect(() => {
     getSettings().then(setSettings);
@@ -58,13 +69,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings((s) => (s ? { ...s, [key]: value } : s));
   }, []);
 
-  const run = useCallback(async (req: AnalyzeRequest) => {
+  const run = useCallback(async (req: AnalyzeRequest, options?: { languageSwitch?: boolean }) => {
     inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
     setRequest(req);
+    const base = baseKey(req);
+    const languageSwitch = options?.languageSwitch === true && counted.current?.base === base;
+    const kept = languageSwitch ? counted.current?.answers.get(req.replyLanguage ?? "auto") : undefined;
+    if (kept) {
+      setStatus({ kind: "done", analysis: kept });
+      return;
+    }
     const current = await getUsageToday();
-    if (current.limit !== null && current.used >= current.limit) {
+    if (!languageSwitch && current.limit !== null && current.used >= current.limit) {
       setUsage(current);
       setStatus({ kind: "error", code: "limit" });
       return;
@@ -73,8 +91,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const analysis = await analyze(req, controller.signal);
       if (controller.signal.aborted) return;
-      await recordUsage(); // only successful analyses count against the daily limit
-      setUsage(await getUsageToday());
+      if (!languageSwitch) {
+        await recordUsage(); // only successful new analyses count against the daily limit
+        setUsage(await getUsageToday());
+        counted.current = { base, answers: new Map() };
+      }
+      counted.current?.answers.set(req.replyLanguage ?? "auto", analysis);
       setStatus({ kind: "done", analysis });
     } catch (error) {
       if (controller.signal.aborted) return;
