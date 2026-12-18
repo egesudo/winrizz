@@ -1,10 +1,12 @@
 // Shared UI building blocks for direction A. All colours and sizes come from theme tokens.
-import Feather from "@expo/vector-icons/Feather";
-import { useState, type ComponentProps, type ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import * as Haptics from "expo-haptics";
+import { useState, type ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { uiLanguage } from "@/i18n";
 import { colors, fonts, iconSize, radius, space, touch, type } from "@/theme";
+import { Icon, type IconName } from "./icon";
+import { LoadingDots, PressableScale } from "./motion";
 
 export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
@@ -44,44 +46,56 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: "primary" | "secondary";
-  icon?: ComponentProps<typeof Feather>["name"];
+  icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
 };
 
 export function Button({ label, onPress, variant = "primary", icon, disabled, loading }: ButtonProps) {
   const primary = variant === "primary";
-  const fg = primary ? colors.onPrimary : colors.primary;
+  const off = !!(disabled || loading);
+  // Disabled primary stays pink but keeps dark, readable text (5:1) instead of white on light pink.
+  const fg = primary ? (off ? colors.foreground : colors.onPrimary) : colors.primary;
+  const press = () => {
+    if (primary && Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onPress();
+  };
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || loading}
+    <PressableScale
+      onPress={press}
+      disabled={off}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: off, busy: !!loading }}
       style={({ pressed }) => [
         styles.button,
         primary ? styles.buttonPrimary : styles.buttonSecondary,
-        pressed && (primary ? { backgroundColor: colors.primaryPressed } : { opacity: 0.7 }),
-        (disabled || loading) && primary && { backgroundColor: colors.disabled },
+        pressed && (primary ? { backgroundColor: colors.primaryPressed } : { backgroundColor: colors.border }),
+        off && primary && { backgroundColor: colors.disabled },
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : icon ? <Feather name={icon} size={iconSize.md} color={fg} /> : null}
-      <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
-    </Pressable>
+      {loading ? <LoadingDots color={fg} /> : (
+        <>
+          {icon ? <Icon name={icon} size={iconSize.md} color={fg} /> : null}
+          <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
+        </>
+      )}
+    </PressableScale>
   );
 }
 
-export function IconButton({ icon, label, onPress, active }: { icon: ComponentProps<typeof Feather>["name"]; label: string; onPress: () => void; active?: boolean }) {
+export function IconButton({ icon, label, onPress, active }: { icon: IconName; label: string; onPress: () => void; active?: boolean }) {
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
+      scaleTo={0.9}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={4}
-      style={({ pressed }) => [styles.iconButton, active && { backgroundColor: colors.primary }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.iconButton, active && { backgroundColor: colors.primary }, pressed && !active && { backgroundColor: colors.border }]}
     >
-      <Feather name={icon} size={iconSize.sm} color={active ? colors.onPrimary : colors.foreground} />
-    </Pressable>
+      <Icon name={icon} size={iconSize.sm} color={active ? colors.onPrimary : colors.foreground} />
+    </PressableScale>
   );
 }
 
@@ -131,15 +145,16 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
         {options.map((o) => {
           const selected = o.value === value;
           return (
-            <Pressable
+            <PressableScale
               key={o.value ?? "none"}
               onPress={() => onChange(o.value)}
+              scaleTo={0.94}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              style={({ pressed }) => [styles.segment, selected && styles.segmentSelected, pressed && !selected && { opacity: 0.7 }]}
+              style={({ pressed }) => [styles.segment, selected && styles.segmentSelected, pressed && !selected && { backgroundColor: colors.border }]}
             >
               <Text style={[styles.segmentText, selected && { color: colors.onPrimary }]}>{o.label}</Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -147,11 +162,11 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
-export function Notice({ icon, text, tone = "info" }: { icon: ComponentProps<typeof Feather>["name"]; text: string; tone?: "info" | "warning" }) {
+export function Notice({ icon, text, tone = "info" }: { icon: IconName; text: string; tone?: "info" | "warning" }) {
   const color = tone === "warning" ? colors.accent : colors.mutedForeground;
   return (
     <View style={[styles.notice, tone === "warning" && { borderColor: colors.accent }]}>
-      <Feather name={icon} size={iconSize.sm} color={color} accessibilityElementsHidden importantForAccessibility="no" />
+      <View style={styles.noticeIcon}><Icon name={icon} size={iconSize.sm} color={color} /></View>
       <Text style={[type.small, { flex: 1, color: tone === "warning" ? colors.foreground : colors.mutedForeground }]}>{text}</Text>
     </View>
   );
@@ -189,5 +204,6 @@ const styles = StyleSheet.create({
   segment: { minHeight: 40, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.muted, justifyContent: "center" },
   segmentSelected: { backgroundColor: colors.primary },
   segmentText: { fontFamily: fonts.bodySemibold, fontSize: 14, color: colors.foreground },
+  noticeIcon: { marginTop: 1 },
   notice: { flexDirection: "row", gap: space.sm, alignItems: "flex-start", borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: space.md, backgroundColor: colors.card },
 });

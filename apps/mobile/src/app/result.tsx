@@ -1,15 +1,21 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { REPLY_STYLES, type Analysis } from "@winrizz/shared";
+import { Icon, type IconName } from "@/components/icon";
+import { FadeUp } from "@/components/motion";
 import { ReplyCard } from "@/components/reply-card";
+import { RizzProgress } from "@/components/rizz-progress";
 import { Button, Card, Chip, IconButton, Notice, Screen, SectionLabel, Segmented } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/state/app";
 import { colors, fonts, space, type } from "@/theme";
 
 const SIGNAL_COLORS = { positive: colors.positive, ambiguous: colors.ambiguous, negative: colors.negative } as const;
+/** Shape as well as colour, so signals still read for colour-blind users. */
+const SIGNAL_ICONS: Record<keyof typeof SIGNAL_COLORS, IconName> = { positive: "plus", ambiguous: "help", negative: "minus" };
 
 function Header() {
   return (
@@ -26,37 +32,44 @@ function Result({ analysis }: { analysis: Analysis }) {
   const firstMove = request?.mode === "first_move";
   const replyLanguage = request?.replyLanguage ?? "auto";
 
+  let n = 0; // stagger order, top to bottom
   return (
     <>
-      {analysis.safety_note ? <Notice icon="shield" tone="warning" text={analysis.safety_note} /> : null}
+      {analysis.safety_note ? <FadeUp index={n++}><Notice icon="shield" tone="warning" text={analysis.safety_note} /></FadeUp> : null}
       {!firstMove ? (
-        <Card>
-          <View style={styles.chips}>
-            {analysis.vibe.labels.map((l, i) => <Chip key={l} label={t.vibes[l]} tone={i === 0 ? "primary" : "secondary"} />)}
-          </View>
-          <Text style={type.body}>{analysis.vibe.summary}</Text>
-        </Card>
+        <FadeUp index={n++}>
+          <Card>
+            <View style={styles.chips}>
+              {analysis.vibe.labels.map((l, i) => <Chip key={l} label={t.vibes[l]} tone={i === 0 ? "primary" : "secondary"} />)}
+            </View>
+            <Text style={type.body}>{analysis.vibe.summary}</Text>
+          </Card>
+        </FadeUp>
       ) : null}
-      {analysis.speakers.uncertain ? <Notice icon="help-circle" text={`${t.result.speakers} ${analysis.speakers.note}`} /> : null}
+      {analysis.speakers.uncertain ? <FadeUp index={n++}><Notice icon="help" text={`${t.result.speakers} ${analysis.speakers.note}`} /></FadeUp> : null}
       {analysis.signals.length ? (
-        <View style={{ gap: space.sm }}>
+        <FadeUp index={n++} style={{ gap: space.sm }}>
           <SectionLabel>{t.result.signals}</SectionLabel>
           {analysis.signals.map((s, i) => (
             <View key={i} style={styles.signal}>
-              <View style={[styles.dot, { backgroundColor: SIGNAL_COLORS[s.kind] }]} />
+              <View style={[styles.dot, { backgroundColor: SIGNAL_COLORS[s.kind] }]}>
+                <Icon name={SIGNAL_ICONS[s.kind]} size={12} strokeWidth={3} color={colors.onPrimary} />
+              </View>
               <Text style={[type.body, { flex: 1, fontSize: 15 }]}>
                 {s.quote ? <Text style={{ fontFamily: fonts.bodyBold }}>"{s.quote}": </Text> : null}
                 {s.why}
               </Text>
             </View>
           ))}
-        </View>
+        </FadeUp>
       ) : null}
-      <SectionLabel>{firstMove ? t.result.openers : t.result.replies}</SectionLabel>
+      <FadeUp index={n++}><SectionLabel>{firstMove ? t.result.openers : t.result.replies}</SectionLabel></FadeUp>
       {REPLY_STYLES.map((style) => (
-        <ReplyCard key={style} style={style} text={analysis.replies[style]} recommended={analysis.recommended.style === style} />
+        <FadeUp key={style} index={n++}>
+          <ReplyCard style={style} text={analysis.replies[style]} recommended={analysis.recommended.style === style} />
+        </FadeUp>
       ))}
-      {REPLY_STYLES.some((s) => /\[[^\]]+\]/.test(analysis.replies[s])) ? <Notice icon="edit-3" text={t.result.placeholderHint} /> : null}
+      {REPLY_STYLES.some((s) => /\[[^\]]+\]/.test(analysis.replies[s])) ? <Notice icon="pen" text={t.result.placeholderHint} /> : null}
       <Text style={type.small}>
         <Text style={{ fontFamily: fonts.bodyBold }}>{t.result.recommended}: </Text>
         {analysis.recommended.reason}
@@ -74,40 +87,46 @@ function Result({ analysis }: { analysis: Analysis }) {
   );
 }
 
-/** The AI usually answers in a few seconds; when it is slow, say so instead of showing the same line. */
-function Loading() {
-  const [stage, setStage] = useState(0);
+/**
+ * Keeps the progress card on screen for a beat after the answer arrives, so the bar can fill and say
+ * "ready" before the results slide in. Skipped with reduced motion.
+ */
+function useFinishBeat(loading: boolean, done: boolean) {
+  const reduced = useReducedMotion();
+  const [holding, setHolding] = useState(false);
+  const wasLoading = useRef(false);
+  // Layout effect: decide before paint, so the results never flash for one frame.
+  useLayoutEffect(() => {
+    if (loading) wasLoading.current = true;
+    else if (wasLoading.current) {
+      wasLoading.current = false;
+      if (done && !reduced) setHolding(true);
+    }
+  }, [loading, done, reduced]);
   useEffect(() => {
-    const slow = setTimeout(() => setStage(1), 6_000);
-    const slower = setTimeout(() => setStage(2), 20_000);
-    return () => {
-      clearTimeout(slow);
-      clearTimeout(slower);
-    };
-  }, []);
-  const text = [t.result.loading, t.result.loadingSlow, t.result.loadingSlower][stage];
-  return (
-    <View style={styles.loading} accessibilityLiveRegion="polite">
-      <ActivityIndicator size="large" color={colors.primary} />
-      <Text style={[type.subtitle, { textAlign: "center" }]}>{text}</Text>
-    </View>
-  );
+    if (!holding) return;
+    const id = setTimeout(() => setHolding(false), 650);
+    return () => clearTimeout(id);
+  }, [holding]);
+  return holding;
 }
 
 export default function ResultScreen() {
   const { status, request, run } = useApp();
+  const loading = status.kind === "loading" || status.kind === "idle";
+  const holding = useFinishBeat(loading, status.kind === "done");
 
   return (
-    <Screen footer={status.kind !== "loading" ? <Button label={t.result.again} icon="refresh-cw" variant="secondary" onPress={() => router.back()} /> : undefined}>
+    <Screen footer={!loading && !holding ? <Button label={t.result.again} icon="refresh" variant="secondary" onPress={() => router.back()} /> : undefined}>
       <Header />
-      {status.kind === "loading" || status.kind === "idle" ? <Loading /> : null}
+      {loading || holding ? <RizzProgress firstMove={request?.mode === "first_move"} done={holding} /> : null}
       {status.kind === "error" ? (
         <View style={{ gap: space.md }}>
-          <Notice icon="alert-circle" tone="warning" text={status.code === "limit" ? t.errors.limit : t.errors[status.code] ?? t.errors.generic} />
-          {status.code !== "limit" && request ? <Button label={t.result.retry} icon="rotate-cw" onPress={() => run(request)} /> : null}
+          <Notice icon="alert" tone="warning" text={status.code === "limit" ? t.errors.limit : t.errors[status.code] ?? t.errors.generic} />
+          {status.code !== "limit" && request ? <Button label={t.result.retry} icon="retry" onPress={() => run(request)} /> : null}
         </View>
       ) : null}
-      {status.kind === "done" ? <Result analysis={status.analysis} /> : null}
+      {status.kind === "done" && !holding ? <Result analysis={status.analysis} /> : null}
     </Screen>
   );
 }
@@ -118,6 +137,5 @@ const styles = StyleSheet.create({
   logo: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.primary },
   chips: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
   signal: { flexDirection: "row", gap: space.sm, alignItems: "flex-start" },
-  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 7 },
-  loading: { alignItems: "center", gap: space.md, paddingVertical: space.xxl * 2 },
+  dot: { width: 18, height: 18, borderRadius: 9, marginTop: 2, alignItems: "center", justifyContent: "center" },
 });

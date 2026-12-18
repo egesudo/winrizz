@@ -1,7 +1,7 @@
-import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Icon } from "@/components/icon";
 import { Button, Notice, Screen } from "@/components/ui";
 import { t } from "@/i18n";
 import { useApp } from "@/state/app";
@@ -16,7 +16,7 @@ function Check({ checked, label, onToggle }: { checked: boolean; label: string; 
       style={({ pressed }) => [styles.check, pressed && { opacity: 0.8 }]}
     >
       <View style={[styles.box, checked && styles.boxChecked]}>
-        {checked ? <Feather name="check" size={16} color={colors.onPrimary} /> : null}
+        {checked ? <Icon name="check" size={16} strokeWidth={3} color={colors.onPrimary} /> : null}
       </View>
       <Text style={[type.body, { flex: 1 }]}>{label}</Text>
     </Pressable>
