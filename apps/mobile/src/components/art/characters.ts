@@ -2,6 +2,8 @@
 // Drawn for WinRizz in the app palette; the user's reference pictures were used for mood only
 // (half-closed eyes, one-sided smirk, "plotting" hands), never copied.
 // Plain SVG markup so the same source renders on iOS, Android and web (react-native-svg SvgXml).
+// Each character is split into layers that share one 200x210 canvas; moving parts (arms, tail, pen,
+// eyelids) are separate layers so `animated-character.tsx` can rotate or slide them around a pivot.
 
 const O = "#881337"; // outline (colors.foreground)
 const ROSE = "#E11D48";
@@ -25,9 +27,19 @@ function eye(cx: number, cy: number, rx: number, ry: number, lid: string, look =
 const line = (d: string, width = 5, color = O) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
+/** Closed eye for blinking: the lid covers the whole eye, with a lash curve at the bottom. */
+function closedEye(cx: number, cy: number, rx: number, ry: number, lid: string): string {
+  return `
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${lid}" stroke="${O}" stroke-width="3"/>
+  <path d="M${cx - rx * 0.8} ${cy + ry * 0.25} Q${cx} ${cy + ry * 0.85} ${cx + rx * 0.8} ${cy + ry * 0.25}" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+
 const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210">${body}</svg>`;
 
-export const strawberry = svg(`
+export const VIEWBOX = { w: 200, h: 210 } as const;
+
+// ---------- Strawberry: rubs its gloved hands together ----------
+const strawberryBody = svg(`
   ${line("M88 178 L86 196")}${line("M112 178 L114 196")}
   <ellipse cx="81" cy="199" rx="10" ry="6" fill="${O}"/><ellipse cx="119" cy="199" rx="10" ry="6" fill="${O}"/>
   <path d="M100 46 C145 40 176 70 166 110 C156 150 122 180 100 185 C78 180 44 150 34 110 C24 70 55 40 100 46 Z" fill="${ROSE}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
@@ -43,20 +55,33 @@ export const strawberry = svg(`
   ${eye(80, 96, 14, 11, ROSE_DARK)}${eye(122, 96, 14, 11, ROSE_DARK)}
   ${line("M66 80 Q80 76 93 80")}${line("M109 74 Q122 63 136 72")}
   ${line("M84 124 Q100 132 120 118")}${line("M120 118 Q125 118 126 113", 3)}
-  ${line("M36 112 Q18 150 70 158")}${line("M164 112 Q182 148 130 156")}
+`);
+const strawberryArmL = svg(`
+  ${line("M36 112 Q18 150 70 158")}
   <path d="M66 150 Q62 158 68 166" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
   <ellipse cx="86" cy="160" rx="18" ry="13" fill="#FFFFFF" stroke="${O}" stroke-width="4"/>
+`);
+const strawberryArmR = svg(`
+  ${line("M164 112 Q182 148 130 156")}
   <ellipse cx="113" cy="157" rx="18" ry="13" fill="#FFFFFF" stroke="${O}" stroke-width="4"/>
   ${line("M104 152 Q108 156 106 162", 2.5)}${line("M112 150 Q116 154 114 160", 2.5)}
   <path d="M134 147 Q138 155 133 164" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
 `);
+const strawberryBlink = svg(`${closedEye(80, 96, 14, 11, ROSE_DARK)}${closedEye(122, 96, 14, 11, ROSE_DARK)}`);
 
-export const cat = svg(`
+// ---------- Cat: wags its tail, twitches an ear ----------
+const catTail = svg(`
+  ${line("M132 204 C172 204 186 178 178 152 C173 136 177 124 186 127", 20)}
+  ${line("M132 204 C172 204 186 178 178 152 C173 136 177 124 186 127", 11, CREAM)}
+`);
+const catEarR = svg(`
+  <path d="M158 92 L150 24 L104 58 Z" fill="${CREAM}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M145 74 L142 42 L118 60 Z" fill="${PINK}"/>
+`);
+const catBody = svg(`
   <path d="M46 210 Q50 168 100 166 Q150 168 154 210 Z" fill="${CREAM}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
   <path d="M42 92 L50 24 L96 58 Z" fill="${CREAM}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
   <path d="M55 74 L58 42 L82 60 Z" fill="${PINK}"/>
-  <path d="M158 92 L150 24 L104 58 Z" fill="${CREAM}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M145 74 L142 42 L118 60 Z" fill="${PINK}"/>
   <ellipse cx="100" cy="108" rx="72" ry="62" fill="${CREAM}" stroke="${O}" stroke-width="5"/>
   ${line("M92 50 Q100 42 108 50", 4)}
   <ellipse cx="62" cy="136" rx="8" ry="4.5" fill="${PINK}" opacity="0.8"/><ellipse cx="138" cy="136" rx="8" ry="4.5" fill="${PINK}" opacity="0.8"/>
@@ -69,10 +94,14 @@ export const cat = svg(`
   <ellipse cx="112" cy="176" rx="13" ry="26" transform="rotate(-24 112 176)" fill="${CREAM}" stroke="${O}" stroke-width="4"/>
   ${line("M90 160 L95 157", 2.5)}${line("M110 160 L105 157", 2.5)}
 `);
+const catBlink = svg(`${closedEye(74, 102, 15, 11, CREAM_DARK)}${closedEye(126, 102, 15, 11, CREAM_DARK)}`);
 
-export const pen = svg(`
-  ${line("M116 201 C96 207 70 205 56 194", 4, ROSE)}
-  <path d="M44 194 C38 189 34 186 34 182 A5 5 0 0 1 44 181 A5 5 0 0 1 54 182 C54 186 50 189 44 194 Z" fill="${ROSE}"/>
+// ---------- Fountain pen: writes a line, then signs it with a heart ----------
+const penTrail = svg(`${line("M52 201 C70 207 96 207 116 201", 4, ROSE)}`);
+const penHeart = svg(`
+  <path d="M40 202 C33 196 29 193 29 188 A6 6 0 0 1 40 186 A6 6 0 0 1 51 188 C51 193 47 196 40 202 Z" fill="${ROSE}" stroke="${O}" stroke-width="2"/>
+`);
+const penPen = svg(`
   <g transform="rotate(-10 100 110)">
     <rect x="68" y="18" width="64" height="52" rx="22" fill="${ROSE_DARK}" stroke="${O}" stroke-width="5"/>
     <rect x="124" y="26" width="10" height="50" rx="5" fill="${GOLD}" stroke="${O}" stroke-width="3"/>
@@ -95,6 +124,22 @@ export const pen = svg(`
   </g>
   <circle cx="149" cy="137" r="9" fill="#FFFFFF" stroke="${O}" stroke-width="4"/>
 `);
+const penBlink = svg(`<g transform="rotate(-10 100 110)">${closedEye(89, 101, 10, 8, ROSE_DARK)}${closedEye(113, 101, 10, 8, ROSE_DARK)}</g>`);
 
-export const CHARACTERS = { strawberry, cat, pen } as const;
-export type CharacterName = keyof typeof CHARACTERS;
+/** Layers per character, back to front. Pivots are in canvas units (see VIEWBOX). */
+export const RIGS = {
+  strawberry: { body: strawberryBody, armL: strawberryArmL, armR: strawberryArmR, blink: strawberryBlink },
+  cat: { tail: catTail, earR: catEarR, body: catBody, blink: catBlink },
+  pen: { trail: penTrail, heart: penHeart, pen: penPen, blink: penBlink },
+} as const;
+
+export type CharacterName = keyof typeof RIGS;
+
+/** Whole character at rest in one SVG (previews, reduced motion). */
+const inner = (x: string) => x.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+const still = (...layers: string[]) => svg(layers.map(inner).join(""));
+export const CHARACTERS: Record<CharacterName, string> = {
+  strawberry: still(strawberryBody, strawberryArmL, strawberryArmR),
+  cat: still(catTail, catEarR, catBody),
+  pen: still(penTrail, penHeart, penPen),
+};

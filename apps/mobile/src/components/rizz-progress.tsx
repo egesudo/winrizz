@@ -10,14 +10,16 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withRepeat,
-  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import { t } from "@/i18n";
 import { colors, fonts, radius, shadow, space, type } from "@/theme";
-import { Icon, type IconName } from "./icon";
+import { AnimatedCharacter } from "./art/animated-character";
+import type { CharacterName } from "./art/characters";
 
-const STEP_ICONS: IconName[] = ["scan", "radar", "sparkles", "chef-hat"];
+/** Who is "working" at each step: the cat reads the chat and the vibe, the strawberry plots the signals,
+ * the pen writes your replies (and stays for "ready"). */
+const STEP_CHARACTERS: CharacterName[] = ["cat", "cat", "strawberry", "pen"];
 /** Bar position (0–1) where each step starts. */
 const STEP_AT = [0, 0.3, 0.55, 0.75];
 /** The bar reaches ~90% after this long; typical answers take 2–10 s. */
@@ -30,7 +32,6 @@ export function RizzProgress({ firstMove, done }: { firstMove: boolean; done: bo
   const [step, setStep] = useState(0);
   const [slow, setSlow] = useState(false);
   const fill = useSharedValue(0.04);
-  const bob = useSharedValue(0);
   const shine = useSharedValue(-1);
 
   useEffect(() => {
@@ -40,7 +41,6 @@ export function RizzProgress({ firstMove, done }: { firstMove: boolean; done: bo
     }
     fill.value = withTiming(0.92, { duration: CREEP_MS, easing: Easing.out(Easing.exp) });
     if (!reduced) {
-      bob.value = withRepeat(withSequence(withTiming(-4, { duration: 420 }), withTiming(0, { duration: 420 })), -1);
       shine.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }), -1);
     }
     // Steps follow the same curve as the bar (out-exp: 1 - 2^(-10t)).
@@ -51,22 +51,21 @@ export function RizzProgress({ firstMove, done }: { firstMove: boolean; done: bo
       if (Date.now() - started > SLOW_MS) setSlow(true);
     }, 250);
     return () => clearInterval(id);
-  }, [done, reduced, fill, bob, shine]);
+  }, [done, reduced, fill, shine]);
 
   const barStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
-  const bobStyle = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
   const shineStyle = useAnimatedStyle(() => ({ left: `${shine.value * 100}%`, opacity: done ? 0 : 0.55 }));
 
   const text = done ? t.result.ready : steps[step];
-  const icon: IconName = done ? "party" : STEP_ICONS[step];
+  const character = done ? "pen" : STEP_CHARACTERS[step];
 
   return (
     <View style={styles.card} accessibilityRole="progressbar" accessibilityLabel={t.result.progressLabel}>
-      <Animated.View style={[styles.bubble, bobStyle]}>
-        <Animated.View key={icon} entering={reduced ? undefined : ZoomIn.springify().damping(12)}>
-          <Icon name={icon} size={30} color={colors.onPrimary} strokeWidth={2.2} />
+      <View style={styles.stage}>
+        <Animated.View key={character} entering={reduced ? undefined : ZoomIn.springify().damping(12)}>
+          <AnimatedCharacter name={character} size={112} />
         </Animated.View>
-      </Animated.View>
+      </View>
       <Animated.Text key={text} entering={reduced ? undefined : FadeIn.duration(220)} style={styles.step} accessibilityLiveRegion="polite">
         {text}
         {done ? "" : "…"}
@@ -91,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: "center", gap: space.md, marginTop: space.xl, padding: space.xl, borderRadius: radius.md,
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, ...shadow.card,
   },
-  bubble: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
+  stage: { width: 136, height: 136, borderRadius: 68, backgroundColor: colors.muted, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   step: { fontFamily: fonts.headingBold, fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" },
   track: { alignSelf: "stretch", height: 12, borderRadius: radius.pill, backgroundColor: colors.muted, overflow: "hidden" },
   fill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.primary, overflow: "hidden" },

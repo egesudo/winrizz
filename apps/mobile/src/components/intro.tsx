@@ -3,61 +3,35 @@
 import { Image } from "expo-image";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInDown,
-  FadeOut,
-  ZoomIn,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn, useReducedMotion } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SvgXml } from "react-native-svg";
 import { t } from "@/i18n";
 import { colors, fonts, space } from "@/theme";
-import { CHARACTERS, type CharacterName } from "./art/characters";
+import { AnimatedCharacter } from "./art/animated-character";
+import type { CharacterName } from "./art/characters";
 import { Button } from "./ui";
 
 /** How long the intro stays for returning users. */
-const AUTO_CLOSE_MS = 1800;
+const AUTO_CLOSE_MS = 2400;
 
-/** Placement as fractions of the stage, so the layout scales with the screen. */
+/** Placement as fractions of the stage, so the layout scales with the screen. The logo (center) stays the
+ * biggest thing on screen; the characters are a bit smaller and sit around it. */
 const PLACES: Array<{ name: CharacterName; x: number; y: number; size: number; tilt: number; delay: number }> = [
-  { name: "cat", x: 0.0, y: 0.0, size: 0.37, tilt: -8, delay: 180 },
-  { name: "strawberry", x: 0.64, y: 0.03, size: 0.35, tilt: 9, delay: 300 },
-  { name: "pen", x: 0.31, y: 0.63, size: 0.38, tilt: -4, delay: 420 },
+  { name: "cat", x: 0.02, y: 0.02, size: 0.3, tilt: -6, delay: 260 },
+  { name: "strawberry", x: 0.68, y: 0.04, size: 0.29, tilt: 6, delay: 380 },
+  { name: "pen", x: 0.35, y: 0.71, size: 0.3, tilt: 0, delay: 500 },
 ];
+const LOGO = 0.42;
 
 function Character({ name, x, y, size, tilt, delay, stage }: (typeof PLACES)[number] & { stage: { w: number; h: number } }) {
   const reduced = useReducedMotion();
-  const float = useSharedValue(0);
-  useEffect(() => {
-    if (reduced) return;
-    // Each character floats on its own rhythm so the group never moves in lockstep.
-    const period = 1500 + delay * 2;
-    float.value = withDelay(delay + 400, withRepeat(withSequence(
-      withTiming(1, { duration: period, easing: Easing.inOut(Easing.sin) }),
-      withTiming(0, { duration: period, easing: Easing.inOut(Easing.sin) }),
-    ), -1));
-  }, [reduced, delay, float]);
-  const animated = useAnimatedStyle(() => ({
-    transform: [{ translateY: -8 * float.value }, { rotate: `${tilt + 3 * float.value}deg` }],
-  }));
   const px = size * stage.w;
   return (
     <Animated.View
       entering={reduced ? undefined : ZoomIn.delay(delay).springify().damping(11)}
-      style={[styles.character, { left: x * stage.w, top: y * stage.h, width: px, height: px * 1.05 }]}
+      style={[styles.character, { left: x * stage.w, top: y * stage.h, transform: [{ rotate: `${tilt}deg` }] }]}
     >
-      <Animated.View style={animated}>
-        <SvgXml xml={CHARACTERS[name]} width={px} height={px * 1.05} />
-      </Animated.View>
+      <AnimatedCharacter name={name} size={px} />
     </Animated.View>
   );
 }
@@ -72,7 +46,7 @@ export function Intro({ firstLaunch, onDone }: { firstLaunch: boolean; onDone: (
   // Room below the stage for the name, tagline and button.
   const w = Math.min(width, 440, (height - 270) / 1.05);
   const stage = { w, h: w * 1.05 };
-  const logo = w * 0.32;
+  const logo = w * LOGO;
 
   useEffect(() => {
     if (firstLaunch) return;
